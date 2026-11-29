@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { remark } from "remark";
-import html from "remark-html";
+import { WRITER_MODE } from "./flags";
+import { renderMarkdown, type TocItem } from "./markdown";
+import { resolveAuthor, type TeamMember } from "./team";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
@@ -13,6 +15,9 @@ export const PATH_LABELS: Record<string, string> = {
   "not-for-profit": "Not-for-Profit, Charity or Research",
 };
 
+/** Titles left over from content/_template — the section hasn't been started. */
+const PLACEHOLDER_TITLES = [/^topic title here$/i, /^path title here/i];
+
 export interface Frontmatter {
   title: string;
   path: string;
@@ -22,46 +27,186 @@ export interface Frontmatter {
   topic_order?: number;
 }
 
+export interface SourceFile {
+  /** Repo-relative path with forward slashes, e.g. content/founder/home.md */
+  file: string;
+  raw: string;
+  frontmatter: Partial<Frontmatter>;
+  body: string;
+  /** Character offset of `body` within `raw` (frontmatter length). */
+  bodyOffset: number;
+  /** Git blob SHA of the file, so review comments know which version they were made on. */
+  sha: string;
+}
+
 export interface ContentDoc {
   frontmatter: Frontmatter;
+  /** Display title (falls back when the template title is still in place). */
+  title: string;
+  isPlaceholder: boolean;
+  author?: TeamMember;
   contentHtml: string;
+  toc: TocItem[];
+  isEmpty: boolean;
+  file: string;
+  sha: string;
+  bodyOffset: number;
+}
+
+export interface NavTopic {
+  slug: string;
+  title: string;
+  isPlaceholder: boolean;
+}
+
+export interface NavPath {
+  slug: string;
+  label: string;
+  topics: NavTopic[];
+}
+
+function gitBlobSha(raw: Buffer): string {
+  return createHash("sha1")
+    .update(`blob ${raw.length}\0`)
+    .update(raw)
+    .digest("hex");
+}
+
+function readSource(absPath: string): SourceFile {
+  const bytes = fs.readFileSync(absPath);
+  const raw = bytes.toString("utf8");
+  const { data, content } = matter(raw);
+  return {
+    file: path.relative(process.cwd(), absPath).split(path.sep).join("/"),
+    raw,
+    frontmatter: data as Partial<Frontmatter>,
+    body: content,
+    bodyOffset: raw.endsWith(content) ? raw.length - content.length : 0,
+    sha: gitBlobSha(bytes),
+  };
+}
+
+function hasFrontmatter(src: SourceFile): boolean {
+  return Object.keys(src.frontmatter).length > 0;
+}
+
+function isPlaceholderTitle(title: string | undefined): boolean {
+  return !title || PLACEHOLDER_TITLES.some((re) => re.test(title.trim()));
 }
 
 function isPathDir(name: string): boolean {
   return !name.startsWith("_") && fs.statSync(path.join(CONTENT_DIR, name)).isDirectory();
 }
 
+function markdownFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort((a, b) => (a === "content.md" ? -1 : b === "content.md" ? 1 : a.localeCompare(b)));
+}
+
+/**
+ * A topic folder's section is `content.md` if present, otherwise the first
+ * `.md` file that has frontmatter. Other `.md` files are writer-only docs.
+ */
+function findSection(pathSlug: string, topicSlug: string): SourceFile | undefined {
+  const dir = path.join(CONTENT_DIR, pathSlug, topicSlug);
+  for (const name of markdownFiles(dir)) {
+    const src = readSource(path.join(dir, name));
+    if (hasFrontmatter(src)) return src;
+  }
+  return undefined;
+}
+
 export function getPathSlugs(): string[] {
   return fs.readdirSync(CONTENT_DIR).filter(isPathDir).sort();
 }
 
-function readMarkdownFile(filePath: string): { frontmatter: Frontmatter; body: string } {
-  const raw = fs.readFileSync(filePath, "utf8");
-  const { data, content } = matter(raw);
-  return { frontmatter: data as Frontmatter, body: content };
-}
-
-async function toHtml(markdown: string): Promise<string> {
-  const processed = await remark().use(html).process(markdown);
-  return processed.toString();
-}
-
-export async function getPathHome(pathSlug: string): Promise<ContentDoc> {
-  const filePath = path.join(CONTENT_DIR, pathSlug, "home.md");
-  const { frontmatter, body } = readMarkdownFile(filePath);
-  return { frontmatter, contentHtml: await toHtml(body) };
-}
-
+/** Topics in reading order: written topics by `topic_order`, unstarted templates last. */
 export function getTopicSlugs(pathSlug: string): string[] {
   const pathDir = path.join(CONTENT_DIR, pathSlug);
   return fs
     .readdirSync(pathDir)
-    .filter((name) => fs.existsSync(path.join(pathDir, name, "content.md")))
-    .sort();
+    .filter((name) => fs.statSync(path.join(pathDir, name)).isDirectory())
+    .map((slug) => ({ slug, src: findSection(pathSlug, slug) }))
+    .filter((t): t is { slug: string; src: SourceFile } => t.src !== undefined)
+    .sort((a, b) => {
+      const pa = isPlaceholderTitle(a.src.frontmatter.title) ? 1 : 0;
+      const pb = isPlaceholderTitle(b.src.frontmatter.title) ? 1 : 0;
+      if (pa !== pb) return pa - pb;
+      const oa = a.src.frontmatter.topic_order ?? 99;
+      const ob = b.src.frontmatter.topic_order ?? 99;
+      return oa !== ob ? oa - ob : a.slug.localeCompare(b.slug);
+    })
+    .map((t) => t.slug);
+}
+
+async function toDoc(src: SourceFile, fallbackTitle: string): Promise<ContentDoc> {
+  const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);
+  const title = isPlaceholder ? fallbackTitle : (src.frontmatter.title as string);
+  const rendered = await renderMarkdown(src.body, { writer: WRITER_MODE, title });
+  return {
+    frontmatter: {
+      status: "draft",
+      ai_use: "",
+      author: "",
+      path: "",
+      ...src.frontmatter,
+      title,
+    } as Frontmatter,
+    title,
+    isPlaceholder,
+    author: resolveAuthor(src.frontmatter.author),
+    contentHtml: rendered.html,
+    toc: rendered.toc,
+    isEmpty: rendered.isEmpty,
+    file: src.file,
+    sha: src.sha,
+    bodyOffset: src.bodyOffset,
+  };
+}
+
+export async function getPathHome(pathSlug: string): Promise<ContentDoc> {
+  const src = readSource(path.join(CONTENT_DIR, pathSlug, "home.md"));
+  return toDoc(src, PATH_LABELS[pathSlug] ?? pathSlug);
 }
 
 export async function getTopic(pathSlug: string, topicSlug: string): Promise<ContentDoc> {
-  const filePath = path.join(CONTENT_DIR, pathSlug, topicSlug, "content.md");
-  const { frontmatter, body } = readMarkdownFile(filePath);
-  return { frontmatter, contentHtml: await toHtml(body) };
+  const src = findSection(pathSlug, topicSlug);
+  if (!src) throw new Error(`No section file in content/${pathSlug}/${topicSlug}`);
+  return toDoc(src, "Untitled topic (in progress)");
+}
+
+/** Markdown files in a topic folder that aren't the section itself (e.g. game design docs). */
+export function getWriterDocs(pathSlug: string, topicSlug: string): string[] {
+  const section = findSection(pathSlug, topicSlug);
+  const dir = path.join(CONTENT_DIR, pathSlug, topicSlug);
+  return markdownFiles(dir)
+    .map((name) => `content/${pathSlug}/${topicSlug}/${name}`)
+    .filter((file) => file !== section?.file);
+}
+
+export function getNavTree(): NavPath[] {
+  return getPathSlugs().map((slug) => ({
+    slug,
+    label: PATH_LABELS[slug] ?? slug,
+    topics: getTopicSlugs(slug).map((topicSlug) => {
+      const src = findSection(slug, topicSlug) as SourceFile;
+      const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);
+      return {
+        slug: topicSlug,
+        title: isPlaceholder ? "Untitled topic (in progress)" : (src.frontmatter.title as string),
+        isPlaceholder,
+      };
+    }),
+  }));
+}
+
+/** Every page in reading order, for prev/next links. */
+export function getReadingOrder(): Array<{ href: string; title: string }> {
+  return getNavTree().flatMap((p) => [
+    { href: `/${p.slug}`, title: p.label },
+    ...p.topics.map((t) => ({ href: `/${p.slug}/${t.slug}`, title: t.title })),
+  ]);
 }

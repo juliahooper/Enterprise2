@@ -9,6 +9,7 @@ export default defineConfig({
       // unit tests. Only lib/** holds real logic worth a coverage gate.
       exclude: [
         "app/**",
+        "components/**",
         "*.config.js",
         "*.config.ts",
         "next-env.d.ts",

@@ -48,6 +48,24 @@ with the real names and owners.
 7. If you quote a seminar leader, get their written consent first and note that you have
    it in the Anecdotes section.
 
+## How the site reads your file
+
+- Your section is `content.md`, or any other `.md` in your topic folder **that has
+  frontmatter**. Extra `.md` files without frontmatter (design docs, notes) are treated as
+  writer-only and don't appear on the public site.
+- Topics are ordered by `topic_order`. Unstarted templates go to the end of the list.
+- `author` is matched against the team roster (`lib/team.ts`) to show the @name tag. First
+  name, full name, or the nickname in the planning doc all work.
+- Supported formatting: GitHub tables, `- [ ]` checklists (readers can tick them),
+  `<details><summary>` reveal boxes, ```` ```mermaid ```` diagrams, and LaTeX maths in
+  `$...$` / `$$...$$`. Money like `$20M` is fine next to maths. A `$...$` pair only counts
+  as maths if it contains LaTeX (`\frac`, `^`, `_`, `{}`).
+- **Notes for editors or the web team** go in HTML comments (`<!-- ... -->`) or a blockquote
+  starting `> **Final edit:**`. Readers never see these. In writer mode they show as grey
+  "Writer note" boxes.
+- Headings with nothing under them (like an unfilled template section) are hidden from
+  readers.
+
 ## Git workflow
 
 - Create a branch per section, e.g. `content/founder-topic-2`.

@@ -33,6 +33,7 @@
   "include": [
     "app/**/*",
     "lib/**/*",
+    "components/**/*",
     "test/**/*",
     "next-env.d.ts",
     ".next/types/**/*.ts",

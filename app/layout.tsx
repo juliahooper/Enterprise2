@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PATH_LABELS, getPathSlugs } from "@/lib/content";
 import type { ReactNode } from "react";
+import { Sidebar } from "@/components/Sidebar";
+import { getNavTree } from "@/lib/content";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,22 +12,23 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const pathSlugs = getPathSlugs();
+  const nav = getNavTree();
 
   return (
     <html lang="en">
       <body>
-        <header>
-          <nav>
-            <Link href="/">Enterprise2</Link>
-            {pathSlugs.map((slug) => (
-              <Link key={slug} href={`/${slug}`}>
-                {PATH_LABELS[slug] ?? slug}
-              </Link>
-            ))}
-          </nav>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <header className="site-header">
+          <Link href="/" className="site-title">
+            Enterprise2: What comes after ISE?
+          </Link>
         </header>
-        <main>{children}</main>
+        <div className="site-body">
+          <Sidebar nav={nav} />
+          <main id="main">{children}</main>
+        </div>
       </body>
     </html>
   );

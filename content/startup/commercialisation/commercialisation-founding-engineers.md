@@ -1,3 +1,12 @@
+---
+title: "Commercialisation for Founding Engineers"
+path: startup
+topic_order: 1
+author: "Julia Hooper"
+status: draft # draft | review | final
+ai_use: "TODO: declare AI use" # declare any AI use here, or "none"
+---
+
 # Commercialisation for Founding Engineers
 
 > ### *Get out of the repo and into the room.*

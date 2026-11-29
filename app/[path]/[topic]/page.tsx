@@ -1,5 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Article } from "@/components/Article";
+import {
+  AuthorTag,
+  Breadcrumb,
+  EmptySection,
+  PageToc,
+  PrevNext,
+  StatusLabel,
+} from "@/components/PageParts";
 import { PATH_LABELS, getPathSlugs, getTopic, getTopicSlugs } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -15,28 +23,39 @@ export default async function TopicPage({
 }) {
   const { path: pathSlug, topic: topicSlug } = await params;
 
-  if (
-    !getPathSlugs().includes(pathSlug) ||
-    !getTopicSlugs(pathSlug).includes(topicSlug)
-  ) {
+  if (!getPathSlugs().includes(pathSlug) || !getTopicSlugs(pathSlug).includes(topicSlug)) {
     notFound();
   }
 
   const topic = await getTopic(pathSlug, topicSlug);
+  const href = `/${pathSlug}/${topicSlug}`;
+  const pathLabel = PATH_LABELS[pathSlug] ?? pathSlug;
 
   return (
-    <>
-      <p>
-        <Link href={`/${pathSlug}`}>
-          &larr; {PATH_LABELS[pathSlug] ?? pathSlug}
-        </Link>
-      </p>
-      <h1>
-        {topic.frontmatter.title || topicSlug}
-        <span className="status-badge">{topic.frontmatter.status ?? "draft"}</span>
-      </h1>
-      {/* Content comes from our own markdown files, not user input. */}
-      <div dangerouslySetInnerHTML={{ __html: topic.contentHtml }} />
-    </>
+    <div className="page">
+      <article className="page-main">
+        <Breadcrumb
+          items={[
+            { href: "/", label: "Home" },
+            { href: `/${pathSlug}`, label: pathLabel },
+            { label: topic.title },
+          ]}
+        />
+        <header className="page-header">
+          <h1>{topic.title}</h1>
+          <p className="page-meta">
+            <AuthorTag author={topic.author} raw={topic.frontmatter.author} />
+            <StatusLabel status={topic.frontmatter.status} />
+          </p>
+        </header>
+
+        {topic.isEmpty ? <EmptySection /> : <Article html={topic.contentHtml} pageKey={href} />}
+
+        <PrevNext href={href} />
+      </article>
+      <aside className="page-aside">
+        <PageToc toc={topic.toc} />
+      </aside>
+    </div>
   );
 }

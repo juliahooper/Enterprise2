@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Article } from "@/components/Article";
 import {
-  PATH_LABELS,
-  getPathHome,
-  getPathSlugs,
-  getTopic,
-  getTopicSlugs,
-} from "@/lib/content";
+  AuthorTag,
+  Breadcrumb,
+  EmptySection,
+  PageToc,
+  PrevNext,
+  StatusLabel,
+} from "@/components/PageParts";
+import { getNavTree, getPathHome, getPathSlugs } from "@/lib/content";
 
 export function generateStaticParams() {
   return getPathSlugs().map((path) => ({ path }));
@@ -18,40 +21,42 @@ export default async function PathPage({
   params: Promise<{ path: string }>;
 }) {
   const { path: pathSlug } = await params;
-
-  if (!getPathSlugs().includes(pathSlug)) {
-    notFound();
-  }
+  const navPath = getNavTree().find((p) => p.slug === pathSlug);
+  if (!navPath) notFound();
 
   const home = await getPathHome(pathSlug);
-  const topicSlugs = getTopicSlugs(pathSlug);
-  const topics = await Promise.all(
-    topicSlugs.map(async (slug) => ({
-      slug,
-      frontmatter: (await getTopic(pathSlug, slug)).frontmatter,
-    })),
-  );
+  const href = `/${pathSlug}`;
 
   return (
-    <>
-      <p>
-        <Link href="/">&larr; All paths</Link>
-      </p>
-      <h1>{home.frontmatter.title || PATH_LABELS[pathSlug] || pathSlug}</h1>
-      {/* Content comes from our own markdown files, not user input. */}
-      <div dangerouslySetInnerHTML={{ __html: home.contentHtml }} />
+    <div className="page">
+      <article className="page-main">
+        <Breadcrumb items={[{ href: "/", label: "Home" }, { label: navPath.label }]} />
+        <header className="page-header">
+          <h1>{home.title}</h1>
+          <p className="page-meta">
+            {!home.isPlaceholder && <AuthorTag author={home.author} raw={home.frontmatter.author} />}
+            <StatusLabel status={home.frontmatter.status} />
+          </p>
+        </header>
 
-      <h2>Topics</h2>
-      <ul className="topic-list">
-        {topics.map(({ slug, frontmatter }) => (
-          <li key={slug}>
-            <Link href={`/${pathSlug}/${slug}`}>
-              {frontmatter.title || slug}
-            </Link>
-            <span className="status-badge">{frontmatter.status ?? "draft"}</span>
-          </li>
-        ))}
-      </ul>
-    </>
+        {home.isEmpty ? <EmptySection /> : <Article html={home.contentHtml} pageKey={href} />}
+
+        <h2 id="topics">Topics on this path</h2>
+        <ol className="topic-list">
+          {navPath.topics.map((t) => (
+            <li key={t.slug}>
+              <Link href={`${href}/${t.slug}`} className={t.isPlaceholder ? "placeholder" : undefined}>
+                {t.title}
+              </Link>
+            </li>
+          ))}
+        </ol>
+
+        <PrevNext href={href} />
+      </article>
+      <aside className="page-aside">
+        <PageToc toc={[...home.toc, { depth: 2, id: "topics", text: "Topics on this path" }]} />
+      </aside>
+    </div>
   );
 }
