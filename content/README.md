@@ -66,6 +66,26 @@ with the real names and owners.
 - Headings with nothing under them (like an unfilled template section) are hidden from
   readers.
 
+## Interactive games
+
+Games live in your topic folder as YAML: `content/<path>/<topic>/interactive/<id>.yaml`.
+You own the wording, so edit the text and numbers there with no code needed. The site
+validates every game when it builds, so a typo in a scene name fails the build with a
+message telling you which file and line.
+
+- By default a game replaces your **"Interactive Element"** section on the public page.
+  Your spec stays visible to the team in writer mode. To put a game somewhere else, add
+  `<!-- interactive: <id> -->` where you want it.
+- Files containing `draft_by: claude` have text Claude drafted from your spec. Writer mode
+  marks these. Rewrite anything that isn't right, delete the `draft_by` line, and update
+  your `ai_use` declaration.
+- The format (scenes, choices, effects, meters, endings, scorecard) is documented at the
+  top of `lib/game/schema.ts`. `startup/commercialisation/interactive/slotbook.yaml` uses
+  every feature, and `founder/contract-negotiations/interactive/founders-agreement.yaml`
+  is a short example.
+- The two money simulators (`runway-dilution`, `mission-runway`) are React components. Their
+  YAML file only names the component.
+
 ## Git workflow
 
 - Create a branch per section, e.g. `content/founder-topic-2`.
