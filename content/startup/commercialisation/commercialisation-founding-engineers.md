@@ -209,6 +209,8 @@ Put this page into practice. You're the founding engineer at a gym-booking start
 
 > **Final edit:** a "Play" button linking to the interactive simulator (see `slotbook-simulator-design.md`).
 
+<!-- interactive: slotbook -->
+
 ---
 
 ## Go deeper

@@ -1,0 +1,87 @@
+# Customer Interview Simulator: built from the spec in this section's
+# "Interactive Element" notes. The spec gave the format and one example
+# round; Claude drafted rounds 2-5 and Gráinne's answers. Review and rewrite
+# them, then delete the draft_by line.
+id: customer-interview
+title: "Customer Interview Simulator"
+draft_by: "claude (rounds 2–5 drafted from the spec in content.md)"
+intro:
+  - "You're interviewing Gráinne, who manages a café in Limerick, about your idea: ShiftSwap, an app for staff to swap shifts."
+  - "Six rounds. In each one, pick a question. Some get you real evidence; others just get you compliments. Can you tell the difference?"
+startLabel: "Start the interview"
+start: r1
+
+meters:
+  - { id: evidence, label: "Evidence", start: 0, min: 0, max: 7 }
+  - { id: fp, label: "False positives", start: 0, min: 0, max: 6 }
+
+scenes:
+  - id: r1
+    stage: "Round 1 of 6"
+    title: "Open the conversation"
+    next: r2
+    choices:
+      - { id: r1-good, label: "“Tell me about the last time a shift fell through.”", effects: { evidence: 1 }, say: "Last Saturday, I spent an hour ringing staff and closed early.", feedback: "Past and specific: a real event, a real cost." }
+      - { id: r1-hypo, label: "“Would you use an app for shift swaps?”", effects: { fp: 1 }, say: "Ah yeah, sounds handy!", feedback: "A hypothetical. People are nice about ideas; it costs them nothing." }
+      - { id: r1-pitch, label: "“Our app uses AI to match shifts. Cool, right?”", effects: { fp: 1 }, say: "Very clever!", feedback: "You pitched. Now she's being polite about your idea instead of talking about her problem." }
+
+  - id: r2
+    stage: "Round 2 of 6"
+    title: "Dig into today"
+    next: r3
+    choices:
+      - { id: r2-pitch, label: "“We'd send a push notification when a shift opens up. Would that help?”", effects: { fp: 1 }, say: "That'd be great, yeah.", feedback: "Leading with your solution. Of course it sounds great." }
+      - { id: r2-good, label: "“How do you sort out swaps at the moment?”", effects: { evidence: 1 }, say: "There's a WhatsApp group. Half of them have it muted.", feedback: "Now you know the competition: a free group chat that half-works." }
+      - { id: r2-hypo, label: "“Do you think your staff would like an app for it?”", effects: { fp: 1 }, say: "Sure, they're always on their phones.", feedback: "Guessing about other people's future behaviour. Not evidence." }
+
+  - id: r3
+    stage: "Round 3 of 6"
+    title: "Size the problem"
+    next: r4
+    choices:
+      - { id: r3-hypo, label: "“Would you say it's a big problem?”", effects: { fp: 1 }, say: "Oh, massive.", feedback: "Leading. You asked her to agree, and she did." }
+      - { id: r3-social, label: "“Loads of cafés we talked to love the idea. Would you?”", effects: { fp: 1 }, say: "I'd say so!", feedback: "Social pressure. You've learned what she thinks you want to hear." }
+      - { id: r3-good, label: "“What did closing early that Saturday cost you?”", effects: { evidence: 1 }, say: "Maybe €600 in sales, and two regulars I haven't seen since.", feedback: "A number you can price against." }
+
+  - id: r4
+    stage: "Round 4 of 6"
+    title: "Past behaviour"
+    next: r5
+    choices:
+      - { id: r4-good, label: "“Have you tried anything to fix it?”", effects: { evidence: 1 }, say: "I paid €20 a month for a rota app last year. Nobody used it, so I cancelled after two months.", feedback: "Gold. She has paid for a fix before, and you now know why it failed: adoption by staff." }
+      - { id: r4-free, label: "“If it was free, would you try it?”", effects: { fp: 1 }, say: "Free? Sure, why not.", feedback: "Everyone says yes to free. It tells you nothing about value." }
+      - { id: r4-price, label: "“How much would you pay for something like this?”", effects: { fp: 1 }, say: "Ah, maybe €40 a month?", feedback: "A guess about the future. What she's actually paid before (€20, then cancelled) is worth more." }
+
+  - id: r5
+    stage: "Round 5 of 6"
+    title: "Who's involved?"
+    next: r6
+    choices:
+      - { id: r5-demo, label: "“Can I show you a quick demo?”", effects: { fp: 1 }, say: "Lovely, very slick.", feedback: "Demos get compliments. Save it for when you're asking for a commitment." }
+      - { id: r5-leading, label: "“Wouldn't all this be easier with an app?”", effects: { fp: 1 }, say: "I suppose…", feedback: "You answered your own question." }
+      - { id: r5-good, label: "“Who else deals with it when a shift falls through?”", effects: { evidence: 1 }, say: "Ciara, my assistant manager, does the rota. She'd be the one using it, but I'd be paying.", feedback: "The user isn't the buyer. You need to win over both Ciara and Gráinne." }
+
+  - id: r6
+    stage: "Round 6 of 6"
+    title: "The ask"
+    body: "How do you close the conversation?"
+    next: end
+    choices:
+      - { id: ask-vague, label: "“Let me know if you're interested.”", say: "Will do!", feedback: "Nothing happens. She never gets back to you." }
+      - { id: ask-someday, label: "“Would you pay for this someday?”", effects: { fp: 1 }, say: "Maybe!", feedback: "“Maybe someday” is worthless as evidence." }
+      - { id: ask-commit, label: "“Can I set it up for your team on Friday, free for a month, then €30 a month?”", effects: { evidence: 2 }, set: [committed], say: "Go on so. Friday, before the lunch rush.", feedback: "A real commitment: her time, her staff, and a price after the trial. Evidence ×2." }
+
+endings:
+  - id: validated
+    title: "Validated"
+    when: { all: [{ flag: committed }, { meter: evidence, gte: 5 }] }
+    text: "Real stories, real costs, and a commitment with a date and a price. That's evidence worth building on."
+  - id: fooled
+    title: "Fooled by compliments"
+    when: { meter: fp, gte: 4 }
+    text: "Lots of “sounds great!” but very little you could build on. Look at your choices below: every hypothetical, pitch and leading question is one to rephrase about her past."
+  - id: inconclusive
+    title: "Inconclusive"
+    text: "Some real evidence, but no commitment. Next time, finish by asking for something that costs her time or money."
+
+closing: "Stripe didn't send a link. They asked for your laptop."

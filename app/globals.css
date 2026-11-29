@@ -893,3 +893,266 @@ body[data-mode="writer"] .page-main {
     padding-top: 1rem;
   }
 }
+
+/* ---------- Games and simulators (black and white; state is always stated in text) ---------- */
+
+.game {
+  border: 2px solid var(--rule);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.game-title {
+  margin: 0 0 0.5rem;
+}
+
+.game button {
+  text-align: left;
+}
+
+.game-primary {
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.game-primary:hover {
+  background: #333;
+}
+
+.game-primary:disabled {
+  background: #888;
+  border-color: #888;
+  cursor: not-allowed;
+}
+
+.game-secondary {
+  margin-top: 0.5rem;
+}
+
+.game-meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.meter {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.meter-value {
+  font-size: 1.1rem;
+}
+
+.meter-max {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.meter-track {
+  display: block;
+  height: 0.5rem;
+  border: 1px solid var(--rule);
+}
+
+.meter-fill {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+}
+
+.game-feedback:not(:empty) {
+  border-left: 4px solid var(--fg);
+  padding: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+  background: var(--faint);
+}
+
+.game-feedback p {
+  margin: 0.3rem 0;
+}
+
+.game-deltas {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-say,
+.game-quote {
+  margin: 0.5rem 0;
+  padding: 0.25rem 0.75rem;
+  border-left: 2px solid var(--rule);
+  font-style: italic;
+}
+
+.game-quote footer {
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.game-stage {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0;
+}
+
+.game-scene h4,
+.game-ending h4 {
+  font-size: 1.15rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.game-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.game-choices {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.game-choices button {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+}
+
+.game-options {
+  border: 0;
+  padding: 0;
+  margin: 0.5rem 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.game-options label {
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+
+.game-options label.is-weak,
+.game-notebook li.is-weak {
+  border-style: dashed;
+}
+
+.game-weak {
+  color: var(--muted);
+}
+
+.game-outcomes {
+  padding-left: 1.1rem;
+}
+
+.game-outcomes li {
+  margin: 0.35rem 0;
+}
+
+.game-verdict {
+  display: inline-block;
+  min-width: 6.5rem;
+  border: 1px solid var(--rule);
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.game-number {
+  display: block;
+  margin: 0.5rem 0;
+}
+
+.game-number input {
+  width: 10rem;
+  margin: 0 0.25rem;
+  border: 1px solid var(--rule);
+  padding: 0.25rem 0.4rem;
+}
+
+.game-scorecard {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+}
+
+.game-scorecard caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.game-scorecard th,
+.game-scorecard td {
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.game-grade {
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-align: center !important;
+}
+
+.game-notebook {
+  border-top: 1px solid var(--rule);
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}
+
+.game-notebook h4 {
+  margin: 0 0 0.4rem;
+}
+
+.game-notebook ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.game-notebook li {
+  border: 1px solid var(--rule);
+  padding: 0.2rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+body[data-mode="writer"] .writer-note.draft-note {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter-fill {
+    transition: width 0.4s ease;
+  }
+}
+
+.game-code {
+  background: var(--faint);
+  border: 1px solid var(--rule);
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}

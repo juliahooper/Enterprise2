@@ -62,6 +62,7 @@ export default async function TopicPage({
           <Article
             html={topic.contentHtml}
             pageKey={href}
+            interactives={topic.interactives}
             review={{ page: href, file: topic.file, sha: topic.sha, path: pathSlug, authorId: topic.author?.id }}
           />
         )}

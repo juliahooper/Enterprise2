@@ -134,6 +134,58 @@ export function rehypeSourceOffsets(options: { body: string; offset: number }) {
   };
 }
 
+const SPEC_HEADING = /^interactive element/i;
+const END_HEADINGS = /^(additional resources|go deeper|further reading|references)/i;
+
+function slot(id: string): Element {
+  return el("div", { className: ["interactive-slot"], dataInteractive: id });
+}
+
+/**
+ * Put built games on the page.
+ * - `<!-- interactive: id -->` markers are already slots (see rehypeWriterNotes).
+ * - Any other game for the page replaces the body of its "Interactive
+ *   Element" section: the writer's spec becomes a writer note, and the
+ *   heading becomes "Try it: <game>".
+ * - With no such section, games go in a "Try it" section before the
+ *   resources/references at the end.
+ */
+export function rehypeInteractives(options: { games: Array<{ id: string; title: string }>; writer: boolean }) {
+  return (tree: Root) => {
+    if (options.games.length === 0) return;
+    const placed = new Set<string>();
+    visit(tree, "element", (node) => {
+      const id = node.properties.dataInteractive;
+      if (typeof id === "string") placed.add(id);
+    });
+    const games = options.games.filter((g) => !placed.has(g.id));
+    if (games.length === 0) return;
+
+    const kids = tree.children;
+    const heading = (title: string): Element =>
+      el("h2", {}, [{ type: "text", value: title }]);
+    const title = games.length === 1 ? `Try it: ${(games[0] as { title: string }).title}` : "Try it";
+    const at = kids.findIndex((n) => n.type === "element" && n.tagName === "h2" && SPEC_HEADING.test(toString(n).trim()));
+
+    if (at === -1) {
+      let end = kids.findIndex((n) => n.type === "element" && n.tagName === "h2" && END_HEADINGS.test(toString(n).trim()));
+      if (end === -1) end = kids.length;
+      kids.splice(end, 0, heading(title), ...games.map((g) => slot(g.id)));
+      return;
+    }
+
+    let stop = at + 1;
+    while (stop < kids.length && !(kids[stop]?.type === "element" && (kids[stop] as Element).tagName === "h2")) stop++;
+    const spec = kids.slice(at + 1, stop).filter((n) => !isBlank(n)) as ElementContent[];
+    const replacement: RootContent[] = [heading(title)];
+    if (options.writer && spec.length > 0) {
+      replacement.push(el("aside", { className: ["writer-note"], dataKind: "spec" }, spec));
+    }
+    replacement.push(...games.map((g) => slot(g.id)));
+    kids.splice(at, stop - at, ...replacement);
+  };
+}
+
 /** Put back the `$` signs that `maskCurrency` hid from the math parser. */
 export function rehypeRestoreCurrency() {
   return (tree: Root) => {

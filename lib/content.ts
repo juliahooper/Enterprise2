@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { WRITER_MODE } from "./flags";
+import YAML from "yaml";
+import { parseInteractive, type Interactive } from "./game/schema";
 import { renderMarkdown, type TocItem } from "./markdown";
 import { resolveAuthor, type TeamMember } from "./team";
 
@@ -51,6 +53,8 @@ export interface ContentDoc {
   file: string;
   sha: string;
   bodyOffset: number;
+  /** Games and simulators built for this section (from its interactive/ folder). */
+  interactives: Interactive[];
 }
 
 export interface NavTopic {
@@ -142,13 +146,35 @@ export function getTopicSlugs(pathSlug: string): string[] {
     .map((t) => t.slug);
 }
 
-async function toDoc(src: SourceFile, fallbackTitle: string): Promise<ContentDoc> {
+/**
+ * Games for a topic: content/<path>/<topic>/interactive/*.yaml. Validated at
+ * build time, so a broken game file fails the build (and CI) with a clear error.
+ */
+export function getInteractives(pathSlug: string, topicSlug: string): Interactive[] {
+  const dir = path.join(CONTENT_DIR, pathSlug, topicSlug, "interactive");
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((name) => /\.ya?ml$/.test(name))
+    .sort()
+    .map((name) => {
+      const raw = fs.readFileSync(path.join(dir, name), "utf8");
+      try {
+        return parseInteractive(YAML.parse(raw));
+      } catch (err) {
+        throw new Error(`content/${pathSlug}/${topicSlug}/interactive/${name}: ${err instanceof Error ? err.message : err}`);
+      }
+    });
+}
+
+async function toDoc(src: SourceFile, fallbackTitle: string, interactives: Interactive[] = []): Promise<ContentDoc> {
   const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);
   const title = isPlaceholder ? fallbackTitle : (src.frontmatter.title as string);
   const rendered = await renderMarkdown(src.body, {
     writer: WRITER_MODE,
     title,
     sourceOffsets: WRITER_MODE ? { offset: src.bodyOffset } : undefined,
+    interactives: interactives.map((g) => ({ id: g.id, title: g.title })),
   });
   return {
     frontmatter: {
@@ -168,6 +194,7 @@ async function toDoc(src: SourceFile, fallbackTitle: string): Promise<ContentDoc
     file: src.file,
     sha: src.sha,
     bodyOffset: src.bodyOffset,
+    interactives,
   };
 }
 
@@ -179,7 +206,7 @@ export async function getPathHome(pathSlug: string): Promise<ContentDoc> {
 export async function getTopic(pathSlug: string, topicSlug: string): Promise<ContentDoc> {
   const src = findSection(pathSlug, topicSlug);
   if (!src) throw new Error(`No section file in content/${pathSlug}/${topicSlug}`);
-  return toDoc(src, "Untitled topic (in progress)");
+  return toDoc(src, "Untitled topic (in progress)", getInteractives(pathSlug, topicSlug));
 }
 
 /** Markdown files in a topic folder that aren't the section itself (e.g. game design docs). */

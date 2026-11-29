@@ -1,0 +1,427 @@
+# SlotBook Simulator: transcribed from slotbook-simulator-design.md.
+# Numbers and most text are from the design doc. Ending text, some feedback
+# lines and the pitch replies that depend on which test you ran were filled
+# in by Claude: review them, then delete the draft_by line.
+id: slotbook
+title: "SlotBook Simulator"
+draft_by: "claude (transcribed from slotbook-simulator-design.md; gaps filled)"
+intro:
+  - "You're founding engineer #3 at SlotBook, a class-booking app for Irish gyms (fictional). 120 gyms pay €49 a month. The founders' planning meeting is in 20 engineering days."
+  - "One support ticket arrives. Decide how to investigate it, what to build, how to test it and how to pitch it. Every choice moves your meters. Bad choices don't end the game; they cost days, trust or money, and the consequences show up later."
+startLabel: "Open the support inbox"
+start: s1-ticket
+
+meters:
+  - { id: days, label: "Days left", start: 20, min: 0, max: 20, unit: "day", endAtOrBelow: 0 }
+  - { id: evidence, label: "Evidence", start: 0, min: 0, max: 100, suffix: "" }
+  - { id: trust, label: "Founder trust", start: 50, min: 0, max: 100, failBelow: 20, failEnding: removed }
+  - { id: mrr, label: "MRR", start: 5880, min: 0, prefix: "€" }
+  - { id: estimate, label: "Your estimate", start: 0, hidden: true }
+
+scenes:
+  # ---------------- Stage 1 ----------------
+  - id: s1-ticket
+    stage: "Stage 1 · The ticket (Day 1)"
+    title: "A support ticket"
+    quote:
+      who: "Aoife, owner, PowerHouse Gym Galway"
+      text: "My front desk spends ages every morning chasing people who booked a class and didn't show. Can you fix this?"
+    choices:
+      - id: ship-sms
+        label: "Ship SMS reminders tonight"
+        effects: { days: -3, trust: 5 }
+        set: [skippedResearch, sol-sms, launchedAll]
+        feedback: "Fast. But you've fixed a problem you haven't confirmed. What did 'fix this' actually mean?"
+        next: s4-estimate
+      - id: call-owner
+        label: "Book a 20-minute call with Aoife"
+        effects: { days: -1, evidence: 10 }
+        feedback: "One conversation before one line of code. Good instinct."
+        next: s2-interview
+      - id: pull-data
+        label: "Pull the booking data first"
+        effects: { days: -1, evidence: 10 }
+        cards: [{ id: noshow-rate, text: "18% no-shows on peak classes" }]
+        feedback: "Data shows you what is happening. It won't tell you why."
+        next: s2-data
+      - id: backlog
+        label: "Add it to the backlog"
+        set: [backlogged]
+        feedback: "Ignored signals compound."
+        next: s3-event
+
+  # ---------------- Stage 2 ----------------
+  - id: s2-interview
+    kind: choice
+    stage: "Stage 2 · Research (Days 2–5)"
+    title: "The interview with Aoife"
+    body: "You have time for three questions. Pick carefully: good questions are about her past, not your idea."
+    pick: 3
+    next: s2-data
+    choices:
+      - id: q-last-time
+        label: "“Tell me about the last time a full class had no-shows.”"
+        effects: { evidence: 10 }
+        say: "Tuesday 6am. Eight people on the waitlist, four empty bikes."
+        cards: [{ id: tuesday, text: "Tuesday 6am: 8 on the waitlist, 4 empty bikes" }]
+        feedback: "A real, recent, specific story. That's the Mom Test working."
+      - id: q-today
+        label: "“What do you do about it today?”"
+        effects: { evidence: 10 }
+        say: "We ring every no-show. Takes the front desk about 45 minutes a morning."
+        cards: [{ id: front-desk, text: "Front desk spends 45 min/day ringing no-shows" }]
+        feedback: "What people already do (and pay for in time) tells you what the problem is worth."
+      - id: q-waitlist
+        label: "“What happens to the people on the waitlist?”"
+        effects: { evidence: 15 }
+        set: [truthFound]
+        say: "They're furious. Two quit last month because they can never get in."
+        cards: [{ id: quitters, text: "Waitlisted members are quitting: 2 left last month" }]
+        feedback: "That's the real problem. No-shows aren't an admin annoyance; they lock paying members out."
+      - id: q-would-you-use
+        label: "“Would you use an automatic reminder feature?”"
+        say: "Yes, definitely!"
+        cards: [{ id: would-use, text: "Aoife: “I'd definitely use reminders”", weak: true }]
+        feedback: "Of course she said yes. Hypotheticals flatter you."
+      - id: q-pay
+        label: "“How much would you pay for this?”"
+        say: "€50 a month, easy."
+        cards: [{ id: would-pay, text: "Aoife: “€50 a month, easy”", weak: true }]
+        feedback: "A promise about the future costs her nothing. Watch what gyms actually pay in Stage 4."
+      - id: q-leading
+        label: "“Don't you think our app should handle this?”"
+        effects: { trust: -2 }
+        say: "Well… I suppose so?"
+        feedback: "You just told her the answer. You learned nothing."
+
+  - id: s2-data
+    stage: "Stage 2 · Research (Days 2–5)"
+    title: "The data"
+    body: "Pick two queries to run (one day each), or skip research and start building."
+    pick: 2
+    next: s3-design
+    skip:
+      label: "Skip the data and start building"
+      set: [skippedData]
+      feedback: "Two days saved. You're building on a hunch."
+      next: s3-design
+    choices:
+      - id: d-noshow
+        label: "No-show rate by class time"
+        effects: { days: -1, evidence: 10 }
+        cards: [{ id: peak-noshows, text: "Peak classes (6–7am, 6–7pm): 18% no-shows" }]
+        feedback: "Confirms where the problem is concentrated."
+      - id: d-waitlist
+        label: "Waitlists on full classes"
+        effects: { days: -1, evidence: 15 }
+        set: [truthFound]
+        cards: [{ id: waitlists, text: "70% of peak classes have a waitlist" }]
+        feedback: "Full classes with empty spots and a queue outside. That's the commercial problem."
+      - id: d-cancellations
+        label: "Cancellation reasons, last 6 months"
+        effects: { days: -1, evidence: 15 }
+        cards: [{ id: churn-reasons, text: "3 of the last 5 gyms that left cited “members can't get into classes”" }]
+        feedback: "This is why it matters to the founders: it's costing SlotBook customers."
+      - id: d-competitors
+        label: "Competitor pricing pages"
+        effects: { days: -1, evidence: 5 }
+        cards: [{ id: competitors, text: "Two competitors bundle waitlist tools in a premium tier" }]
+        feedback: "Useful for pricing later. It doesn't tell you what Aoife's problem is."
+
+  # ---------------- Stage 3 ----------------
+  - id: s3-event
+    when: { flag: backlogged }
+    stage: "Stage 3 · Design and test"
+    title: "Two more tickets"
+    body: "Two more gyms emailed about no-shows this week. One of them, a three-site chain in Cork, has just cancelled."
+    choices:
+      - id: read-cancellation
+        label: "Read the cancellation email"
+        effects: { mrr: -49, trust: -5 }
+        feedback: "“Our members can never get into the classes they book.” The ticket you parked was a churn warning."
+        next: s3-design
+
+  - id: s3-design
+    stage: "Stage 3 · Design and test (Days 6–15)"
+    title: "Pick a solution"
+    body: "No-shows sit at 18% on peak classes. What do you build?"
+    next: s3-test
+    choices:
+      - id: sol-sms
+        label: "SMS reminders (4 build days). Sim: no-shows 18% → 14%"
+        set: [sol-sms]
+        feedback: "Cheap to build. Catch: every SMS costs money, so who pays?"
+      - id: sol-deposit
+        label: "Refundable booking deposit (8 build days). Sim: no-shows 18% → 6%"
+        set: [sol-deposit]
+        feedback: "The biggest drop in no-shows. Catch: members hate deposits unless you test them gently first."
+      - id: sol-waitlist
+        label: "Auto-release + waitlist promotion (6 build days). Sim: peak-class fill 82% → 97%"
+        requires: { flag: truthFound }
+        set: [sol-waitlist]
+        feedback: "This solves the real problem: empty spots go to the people queuing for them."
+      - id: sol-both
+        label: "Auto-release + reminders (9 build days): best of both"
+        set: [sol-both]
+        feedback: "Strong, but expensive in days."
+
+  - id: s3-test
+    stage: "Stage 3 · Design and test (Days 6–15)"
+    title: "How will you test it?"
+    body: "Climb the validation ladder: the cheaper the test, the sooner you learn."
+    next: s4-estimate
+    choices:
+      - id: t-fakedoor
+        label: "Fake door: a “Smart waitlist, coming soon” button (1 day)"
+        effects: { days: -1, evidence: 10 }
+        set: [tested, fakeDoor]
+        cards: [{ id: fakedoor, text: "41 of 120 gyms clicked the fake door in 3 days" }]
+        feedback: "41 of 120 gyms clicked in three days. Real interest, for one day's work."
+      - id: t-wizard
+        label: "Wizard of Oz: you do it by hand for one gym (3 days)"
+        effects: { days: -3, evidence: 20 }
+        set: [tested, pilot]
+        also:
+          - when: { any: [{ flag: sol-waitlist }, { flag: sol-both }] }
+            cards: [{ id: pilot, text: "Pilot gym filled 23 extra spots in a week" }]
+            feedback: "You texted waitlisted members by hand. The pilot gym filled 23 extra spots in a week."
+          - when: { not: { any: [{ flag: sol-waitlist }, { flag: sol-both }] } }
+            cards: [{ id: pilot, text: "Pilot gym: no-shows fell from 18% to 15%" }]
+            feedback: "No-shows at the pilot gym fell a little. Members still couldn't get into full classes."
+      - id: t-flag
+        label: "Feature flag to 10 gyms (build days + 2)"
+        effects: { evidence: 25 }
+        set: [tested, flagTest]
+        cards: [{ id: flag-chart, text: "10-gym trial: before/after chart of the real metric" }]
+        feedback: "Real usage, real data, limited blast radius."
+        also:
+          - { when: { flag: sol-sms }, effects: { days: -6 } }
+          - { when: { flag: sol-deposit }, effects: { days: -10 } }
+          - { when: { flag: sol-waitlist }, effects: { days: -8 } }
+          - { when: { flag: sol-both }, effects: { days: -11 } }
+      - id: t-launch
+        label: "Launch to all 120 gyms (build days only)"
+        effects: { evidence: 15 }
+        set: [launchedAll]
+        cards: [{ id: launch-data, text: "Live for all 120 gyms: first week of data" }]
+        also:
+          - { when: { flag: sol-sms }, effects: { days: -4 } }
+          - { when: { flag: sol-waitlist }, effects: { days: -6 } }
+          - { when: { flag: sol-both }, effects: { days: -9 } }
+          - when: { flag: sol-deposit }
+            effects: { days: -8, mrr: -98, trust: -15 }
+            set: [burned]
+            feedback: "Members were charged deposits overnight with no warning. Angry posts, two gyms cancelled, and the founders paused the feature."
+
+  # ---------------- Stage 4 ----------------
+  - id: s4-estimate
+    kind: number
+    stage: "Stage 4 · The commercial case (Day 16)"
+    title: "Estimate the impact"
+    body:
+      - "Before the simulation tells you, make your own estimate. How much money a year will your feature make for SlotBook, or save it?"
+      - "For scale: 120 gyms × €49 × 12 months = €70,560 a year in revenue today. A gym that leaves costs €588 a year."
+    meter: estimate
+    label: "Your estimate, per year"
+    prefix: "€"
+    min: 0
+    max: 100000
+    step: 100
+    next: s4-pricing
+
+  - id: s4-pricing
+    stage: "Stage 4 · The commercial case (Day 16)"
+    title: "Pick a pricing model"
+    body: "There's no single right answer. The strongest pitches pick a model and explain the trade-off."
+    next: s5-opening
+    choices:
+      - id: p-free
+        label: "Free for all (a retention play)"
+        effects: { mrr: 49 }
+        feedback: "Sim: all 120 gyms use it, and about one cancellation is prevented a month. 12 gyms × €588 = €7,056 a year kept."
+        also:
+          - when: { meter: estimate, gte: 5292, lte: 8820 }
+            effects: { evidence: 5 }
+            set: [goodEstimate]
+            feedback: "Your estimate was within 25% of the simulation."
+      - id: p-10
+        label: "€10/month add-on"
+        effects: { mrr: 300 }
+        feedback: "Sim: 30 gyms opt in. 30 × €10 × 12 = €3,600 a year in new revenue."
+        also:
+          - when: { meter: estimate, gte: 2700, lte: 4500 }
+            effects: { evidence: 5 }
+            set: [goodEstimate]
+            feedback: "Your estimate was within 25% of the simulation."
+      - id: p-25
+        label: "€25/month add-on"
+        effects: { mrr: 250 }
+        feedback: "Sim: only 10 gyms opt in. 10 × €25 × 12 = €3,000 a year, and fewer gyms helped."
+        also:
+          - when: { meter: estimate, gte: 2250, lte: 3750 }
+            effects: { evidence: 5 }
+            set: [goodEstimate]
+            feedback: "Your estimate was within 25% of the simulation."
+          - when: { chose: q-pay }
+            feedback: "Aoife said she'd pay €50 a month “easy”. Ten gyms actually paid €25."
+      - id: p-raise
+        label: "Raise every plan by €5"
+        effects: { mrr: 438 }
+        feedback: "Sim: 3 gyms leave, 117 stay. 117 × €54 × 12 vs 120 × €49 × 12 = +€5,256 a year net."
+        also:
+          - when: { meter: estimate, gte: 3942, lte: 6570 }
+            effects: { evidence: 5 }
+            set: [goodEstimate]
+            feedback: "Your estimate was within 25% of the simulation."
+
+  # ---------------- Stage 5 ----------------
+  - id: s5-opening
+    stage: "Stage 5 · The pitch (Day 20)"
+    title: "Your opening line"
+    body: "The founders give you five minutes. How do you open?"
+    next: s5-evidence
+    choices:
+      - id: o-code
+        label: "“I built a waitlist service with webhooks and a job queue.”"
+        effects: { trust: -10 }
+        set: [codeFirst]
+        feedback: "Code-first. The CEO stopped listening at “webhooks”."
+      - id: o-customer
+        label: "“Gyms are losing members because full classes have empty spots.”"
+        effects: { trust: 10 }
+        feedback: "Customer-first. You have the room."
+      - id: o-cool
+        label: "“I've got a feature I think is really cool.”"
+        effects: { trust: -5 }
+        feedback: "“Cool” isn't a business case."
+
+  - id: s5-evidence
+    kind: cards
+    stage: "Stage 5 · The pitch (Day 20)"
+    title: "Pick your evidence"
+    body: "Choose three cards from your notebook to back the pitch. Dashed cards are compliments and hypotheticals, not evidence."
+    pick: 3
+    weakFlag: weakInPitch
+    next: s5-ceo1
+    also:
+      - when: { flag: weakInPitch }
+        feedback: "The CEO circles one card: “That's a compliment, not evidence.”"
+      - when: { notFlag: weakInPitch }
+        effects: { trust: 5 }
+        feedback: "Every card is a fact. The CEO nods."
+
+  - id: s5-ceo1
+    stage: "Stage 5 · The CEO's “so what?” round"
+    title: "“Every app has reminders. So what?”"
+    next: s5-ceo2
+    choices:
+      - id: c1-strong
+        label: "“This fills spots for waitlisted members. That's why gyms are leaving.”"
+        requires: { flag: truthFound }
+        effects: { trust: 10 }
+        feedback: "That's a business problem, not a feature. The CEO leans in."
+      - id: c1-mid
+        label: "“It cuts no-shows on peak classes.”"
+        feedback: "True. But does that make gyms stay? The CEO isn't sure."
+      - id: c1-weak
+        label: "“Ours are better designed.”"
+        effects: { trust: -5 }
+        feedback: "The CEO has heard that before."
+
+  - id: s5-ceo2
+    stage: "Stage 5 · The CEO's “so what?” round"
+    title: "“How do you know they'll pay?”"
+    next: s5-ceo3
+    choices:
+      - id: c2-fakedoor
+        label: "“41 of our 120 gyms clicked the fake door in three days.”"
+        requires: { flag: fakeDoor }
+        effects: { trust: 10 }
+        feedback: "Behaviour, not opinions."
+      - id: c2-pilot
+        label: "“Here's what happened at the pilot gym.”"
+        requires: { flag: pilot }
+        effects: { trust: 10 }
+        feedback: "A real result from a real customer."
+      - id: c2-flag
+        label: "“Here's the before/after from the 10-gym trial.”"
+        requires: { flag: flagTest }
+        effects: { trust: 10 }
+        feedback: "Hard numbers with a small blast radius. Exactly what founders want."
+      - id: c2-launched
+        label: "“It's already live for every gym. Here's week one.”"
+        requires: { flag: launchedAll }
+        effects: { trust: 3 }
+        feedback: "Data, but you shipped before you knew. The CEO notes the risk."
+      - id: c2-weak
+        label: "“Aoife told me she would.”"
+        effects: { trust: -10 }
+        feedback: "Customers say yes to be polite. Where's the behaviour?"
+
+  - id: s5-ceo3
+    stage: "Stage 5 · The CEO's “so what?” round"
+    title: "“What are you not building if we do this?”"
+    next: end
+    choices:
+      - id: c3-honest
+        label: "“The reporting dashboard slips two weeks.”"
+        effects: { trust: 5 }
+        feedback: "An honest trade-off. That's what founders need."
+      - id: c3-heroics
+        label: "“Nothing. I'll do it at weekends.”"
+        effects: { trust: -5 }
+        feedback: "Founders want honest trade-offs, not heroics."
+
+endings:
+  - id: removed
+    title: "Taken off the project"
+    when: { meter: trust, lt: 20 }
+    text: "Founder trust fell below 20. The CEO hands the feature to someone else. Trust is earned by shipping on time, giving clear updates and leading with the customer."
+  - id: burned
+    title: "Burned users"
+    when: { flag: burned }
+    text:
+      - "You launched deposits to all 120 gyms without a test. Members revolted, two gyms cancelled and the founders paused the feature."
+      - "The riskiest ideas need the cheapest tests."
+  - id: paralysis
+    title: "Paralysis"
+    when: { all: [{ meter: days, lte: 0 }, { meter: evidence, gte: 50 }] }
+    text: "Great research, but the days ran out. The planning meeting happened without your pitch."
+  - id: backlogged
+    title: "Backlogged"
+    when: { meter: days, lte: 0 }
+    text: "The days ran out and you had little to show. Gyms kept cancelling, and the founders decided without you."
+  - id: approved
+    title: "Approved"
+    when: { all: [{ meter: evidence, gte: 50 }, { meter: trust, gte: 50 }] }
+    text: "You found the problem, tested it cheaply and pitched with evidence. The founders approve the feature for next sprint."
+  - id: wrong-problem
+    title: "Wrong problem"
+    text: "You shipped fast, but the numbers barely moved. The founders ask the question every engineer dreads: “Why did we build this?”"
+
+scorecard:
+  - skill: "Customer insight"
+    grades:
+      - { grade: A, when: { all: [{ flag: truthFound }, { meter: evidence, gte: 70 }] }, text: "You found the waitlist problem and backed it with data. Most players never ask." }
+      - { grade: B, when: { flag: truthFound }, text: "You found the real problem: waitlisted members being locked out." }
+      - { grade: C, when: { meter: evidence, gte: 30 }, text: "Some solid evidence, but you never found out what was really costing gyms." }
+      - { grade: D, text: "You built on a hunch. Ask about the past, not about your idea." }
+  - skill: "Speed"
+    grades:
+      - { grade: A, when: { meter: days, gte: 8 }, text: "Days to spare. You tested cheaply before you built." }
+      - { grade: B, when: { meter: days, gte: 4 }, text: "A sensible pace." }
+      - { grade: C, when: { meter: days, gte: 1 }, text: "You made it, just. Cheaper tests would have bought time." }
+      - { grade: D, text: "You ran out of days." }
+  - skill: "Commercial thinking"
+    grades:
+      - { grade: A, when: { flag: goodEstimate }, text: "Your estimate was within 25% of the simulation." }
+      - { grade: C, when: { all: [{ chose: p-25 }, { chose: q-pay }] }, text: "You priced off what Aoife said she'd pay, not what gyms actually did." }
+      - { grade: B, text: "You picked a model; next time, sanity-check the size of the prize before you build." }
+  - skill: "Founder communication"
+    grades:
+      - { grade: A, when: { meter: trust, gte: 75 }, text: "Customer-first, evidence-backed, honest about trade-offs." }
+      - { grade: B, when: { meter: trust, gte: 55 }, text: "A solid pitch." }
+      - { grade: C, when: { meter: trust, gte: 35 }, text: "The founders weren't fully convinced." }
+      - { grade: D, text: "You led with code and hope. Lead with the customer and the evidence." }
+
+closing: "Concepts you used: the Mom Test, the validation ladder, building for the customers you can win, and crossing the chasm. They're all on this page, above."

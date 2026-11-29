@@ -1,0 +1,6 @@
+# Runway & Dilution Simulator: a hand-built component
+# (components/interactive/RunwayDilutionSim.tsx) built from the spec in this
+# section's "Interactive Element" notes.
+id: runway-dilution
+title: "Runway & Dilution Simulator"
+component: runway-dilution

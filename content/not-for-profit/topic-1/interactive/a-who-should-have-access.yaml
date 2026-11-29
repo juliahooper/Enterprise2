@@ -1,0 +1,76 @@
+# Activity 1, Who Should Have Access?: built from the outline in this
+# section's "Interactive Element" notes. Claude drafted which categories each
+# role should see and the feedback text. Check it against the author's
+# intent, then delete the draft_by line.
+id: who-should-have-access
+title: "Activity 1: Who Should Have Access?"
+draft_by: "claude (access rules and feedback drafted from the outline in content.md)"
+intro:
+  - "The bedside tablet challenge. Choose who is looking at a patient's bedside tablet, then decide which categories of (fictional) patient information they should be able to see."
+  - "These are educational scenarios, not real hospital access rules."
+startLabel: "Choose a role"
+start: role
+
+meters:
+  - { id: score, label: "Good calls", start: 0, min: 0 }
+
+scenes:
+  - id: role
+    title: "Who is using the tablet?"
+    next: access
+    choices:
+      - { id: doctor, label: "Doctor", set: [doctor] }
+      - { id: nurse, label: "Nurse", set: [nurse] }
+      - { id: catering, label: "Catering staff", set: [catering] }
+      - { id: visitor, label: "Visitor", set: [visitor] }
+
+  - id: access
+    kind: multi
+    title: "What should they be able to see?"
+    body: "Tick everything this person needs for their task. Then submit for feedback on each category."
+    submitLabel: "Check my choices"
+    scoreMeter: score
+    next: again
+    choices:
+      - id: name
+        label: "Patient name and bed number"
+        should: { not: { flag: visitor } }
+        feedback: "Staff need to know they have the right patient. A visitor passing the bed doesn't need the tablet to confirm who's in it."
+      - id: allergies
+        label: "Allergies"
+        should: { not: { flag: visitor } }
+        feedback: "Safety-critical for anyone giving food or treatment, including catering."
+      - id: diet
+        label: "Dietary requirements"
+        should: { any: [{ flag: catering }, { flag: nurse }, { flag: doctor }] }
+        feedback: "Essential for meal safety, and useful for clinical staff."
+      - id: mobility
+        label: "Mobility needs"
+        should: { any: [{ flag: nurse }, { flag: doctor }] }
+        feedback: "Needed by the people who move or treat the patient. If catering need to know someone needs help eating, show that one fact, not the full mobility record."
+      - id: conditions
+        label: "Medical conditions and history"
+        should: { any: [{ flag: nurse }, { flag: doctor }] }
+        feedback: "Clinical staff need it for safe care. Unrelated medical detail shouldn't be disclosed to catering or visitors."
+      - id: medications
+        label: "Current medications"
+        should: { any: [{ flag: nurse }, { flag: doctor }] }
+        feedback: "Needed to treat the patient safely; not needed to serve a meal or visit."
+      - id: next-of-kin
+        label: "Next-of-kin contact details"
+        should: { any: [{ flag: nurse }, { flag: doctor }] }
+        feedback: "Clinical staff may need to contact family. Nobody else needs another person's phone number."
+
+  - id: again
+    title: "Try another role?"
+    body: "The right answer changes with the person and their task. That's the point of role-based access: what each user needs, not everything that exists."
+    choices:
+      - { id: retry, label: "Try a different role", unset: [doctor, nurse, catering, visitor], next: role }
+      - { id: finish, label: "Finish", next: end }
+
+endings:
+  - id: done
+    title: "Need to know"
+    text:
+      - "A more convenient interface isn't a better one unless it protects the people whose information it shows."
+      - "In a real system these rules would be agreed with the hospital's clinical and information-governance leads, and the tablet would also need protection when unattended."

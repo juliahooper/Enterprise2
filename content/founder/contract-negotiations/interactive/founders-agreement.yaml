@@ -1,0 +1,106 @@
+# Founders' Agreement Stress Test: built from the spec in this section's
+# "Interactive Element" notes. Claude wrote the event wording from that spec:
+# review it, then delete the draft_by line.
+id: founders-agreement
+title: "Founders' Agreement Stress Test"
+draft_by: "claude (built from the spec in content.md)"
+intro:
+  - "Draft an agreement for the trio from the Exercise: the Builder (wrote the prototype), the Connector (has the industry contacts) and the Part-Timer (part-time until graduation)."
+  - "Pick one option per clause, then fast-forward three years and see which events your agreement survives."
+startLabel: "Draft the agreement"
+start: split
+
+meters:
+  - { id: survived, label: "Events survived", start: 0, min: 0, max: 5 }
+
+scenes:
+  - id: split
+    stage: "Draft · Clause 1 of 5"
+    title: "Equity split (Builder / Connector / Part-Timer)"
+    next: vesting
+    choices:
+      - { id: split-equal, label: "33 / 33 / 33", set: [split-equal], feedback: "Simple, and it signals trust. The split doesn't affect your score; the clauses below do." }
+      - { id: split-weighted, label: "40 / 35 / 25", set: [split-weighted], feedback: "Weighted towards future contribution. The split doesn't affect your score; the clauses below do." }
+      - { id: split-steep, label: "50 / 30 / 20", set: [split-steep], feedback: "Rewards the prototype heavily. Remember ideas are cheap; four years of work isn't." }
+
+  - id: vesting
+    stage: "Draft · Clause 2 of 5"
+    title: "Vesting"
+    body: "Vesting means founders earn their shares over time instead of owning them all on day one."
+    next: tiebreak
+    choices:
+      - { id: vest-none, label: "None: everyone owns their shares outright", set: [vest-none] }
+      - { id: vest-4, label: "4 years, monthly", set: [vest-4] }
+      - { id: vest-cliff, label: "4 years with a 1-year cliff", set: [vest-4, vest-cliff], feedback: "Standard for startups: nothing vests until month 12, then monthly." }
+
+  - id: tiebreak
+    stage: "Draft · Clause 3 of 5"
+    title: "Tie-break on disagreements"
+    next: ip
+    choices:
+      - { id: tb-none, label: "None: we'll talk it out", set: [tb-none] }
+      - { id: tb-ceo, label: "The CEO has the final say", set: [tb-ceo] }
+      - { id: tb-adviser, label: "An agreed outside adviser decides", set: [tb-adviser] }
+
+  - id: ip
+    stage: "Draft · Clause 4 of 5"
+    title: "Intellectual property"
+    body: "The Builder wrote the prototype before the company existed. Who owns that code?"
+    next: leaver
+    choices:
+      - { id: ip-later, label: "“We'll sort it later”", set: [ip-later] }
+      - { id: ip-assigned, label: "All founders assign their IP to the company", set: [ip-assigned] }
+
+  - id: leaver
+    stage: "Draft · Clause 5 of 5"
+    title: "Leaver terms"
+    next: events
+    choices:
+      - { id: leaver-none, label: "None", set: [leaver-none] }
+      - { id: leaver-clause, label: "Good leaver / bad leaver clause", set: [leaver-clause], feedback: "Someone who leaves on bad terms (e.g. for a competitor) gets their shares bought back cheaply." }
+
+  - id: events
+    kind: outcomes
+    stage: "Three years later"
+    title: "Fast-forward: did your agreement hold up?"
+    passLabel: "PROTECTED"
+    failLabel: "EXPOSED"
+    scoreMeter: survived
+    continueLabel: "See the result"
+    next: end
+    items:
+      - title: "Month 9: the Part-Timer quits"
+        when: { flag: vest-cliff }
+        pass: "They leave before the 12-month cliff, so they keep 0%. Their shares go back to the company for the next hire."
+        fail: "Without a cliff they keep shares for nine months of part-time work: all of them with no vesting, or 9/48 of their stake with monthly vesting. Kept = 0 before month 12 only if you have a cliff."
+      - title: "Month 24: the Connector joins a competitor"
+        when: { flag: leaver-clause }
+        pass: "A bad-leaver clause lets the company buy back their shares at a low price. A competitor doesn't end up on your cap table."
+        fail: "With no leaver terms, a founder now working for your competitor keeps their vested shares and their vote."
+      - title: "The Builder and the Connector deadlock on a pivot"
+        when: { any: [{ flag: tb-ceo }, { flag: tb-adviser }] }
+        pass: "Your tie-break decides it in a week, and you ship."
+        fail: "No tie-break. Three months of arguments while the runway shrinks."
+      - title: "An investor asks who owns the code"
+        when: { flag: ip-assigned }
+        pass: "IP is assigned to the company. Due diligence passes."
+        fail: "The prototype still belongs to the Builder personally. The investor pauses the round until it's fixed, at the worst possible time."
+      - title: "An ex-collaborator claims equity (the Reggie Brown event)"
+        when: { all: [{ flag: ip-assigned }, { flag: vest-4 }] }
+        pass: "Signed vesting and IP assignment show who earned what, and when. The claim goes nowhere."
+        fail: "Nothing in writing shows who contributed what. Like Snapchat with Reggie Brown, you're heading for a settlement."
+
+endings:
+  - id: bulletproof
+    title: "5 of 5: bulletproof"
+    when: { meter: survived, gte: 5 }
+    text: "Your agreement survived everything three years threw at it. The split was the easy part; the clauses did the work."
+  - id: mostly
+    title: "Mostly protected"
+    when: { meter: survived, gte: 3 }
+    text: "Most events were covered. Look at the EXPOSED ones above: those are the clauses to fix before you incorporate."
+  - id: exposed
+    title: "Exposed"
+    text: "Most of what went wrong was preventable with a few clauses agreed on day one. Go back and fix the EXPOSED ones."
+
+closing: "Snapchat settled for $157.5M because none of this was signed."

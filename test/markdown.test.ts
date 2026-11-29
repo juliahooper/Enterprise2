@@ -131,3 +131,39 @@ describe("renderMarkdown", () => {
     ]);
   });
 });
+
+describe("placing games", () => {
+  const games = [{ id: "sim", title: "The Sim" }];
+  const src = "## Exercise\n\nDo it.\n\n## Interactive Element (optional)\n\nSpec for the devs.\n\n## Additional Resources\n\n- link\n";
+
+  it("turns the Interactive Element section into the game for readers", async () => {
+    const { html, toc } = await renderMarkdown(src, { writer: false, interactives: games });
+    expect(html).toContain('<div class="interactive-slot" data-interactive="sim"></div>');
+    expect(html).not.toContain("Spec for the devs");
+    expect(toc.map((t) => t.text)).toEqual(["Exercise", "Try it: The Sim", "Additional Resources"]);
+  });
+
+  it("keeps the spec as a writer note in the writer build", async () => {
+    const { html } = await renderMarkdown(src, { writer: true, interactives: games });
+    expect(html).toMatch(/<aside class="writer-note" data-kind="spec">[\s\S]*Spec for the devs/);
+  });
+
+  it("respects an explicit marker", async () => {
+    const { html } = await renderMarkdown("Intro\n\n<!-- interactive: sim -->\n\n## Interactive Element\n\nSpec\n", { writer: false, interactives: games });
+    expect(html.match(/data-interactive="sim"/g)).toHaveLength(1);
+    expect(html).not.toContain("Try it");
+  });
+
+  it("adds a Try it section before the resources when there's no spec section", async () => {
+    const { toc } = await renderMarkdown("## Intro\n\nx\n\n## Additional Resources\n\n- y\n", {
+      writer: false,
+      interactives: [{ id: "a", title: "A" }, { id: "b", title: "B" }],
+    });
+    expect(toc.map((t) => t.text)).toEqual(["Intro", "Try it", "Additional Resources"]);
+  });
+
+  it("appends at the end when there's nowhere better", async () => {
+    const { html } = await renderMarkdown("Just text.\n", { writer: false, interactives: games });
+    expect(html.trim().endsWith('<div class="interactive-slot" data-interactive="sim"></div>')).toBe(true);
+  });
+});

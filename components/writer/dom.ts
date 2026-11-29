@@ -10,7 +10,7 @@ import type { EditOp } from "@/lib/review/types";
  */
 
 /** Text we never anchor to: diagrams, KaTeX's hidden MathML copy, inserted suggestion text, review UI. */
-const SKIP = "svg, .katex-mathml, ins.sugg-ins, .review-ui";
+const SKIP = "svg, .katex-mathml, ins.sugg-ins, .review-ui, .interactive-slot";
 
 function textNodes(root: Node): Text[] {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {

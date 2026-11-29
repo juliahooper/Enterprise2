@@ -201,7 +201,7 @@ function Review({ root, page, file, sha, path, authorId, userId }: Props & { use
     const onMove = (e: MouseEvent) => {
       if (editing) return;
       const block = (e.target as Element).closest<HTMLElement>(EDITABLE);
-      if (block && root.contains(block)) setHover(block);
+      if (block && root.contains(block) && !block.closest(".interactive-slot")) setHover(block);
     };
     root.addEventListener("mousemove", onMove);
     return () => root.removeEventListener("mousemove", onMove);

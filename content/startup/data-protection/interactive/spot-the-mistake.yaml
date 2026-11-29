@@ -1,0 +1,108 @@
+# Spot the Data Protection Mistake: built from the idea in this section's
+# "Interactive Element" notes. The three examples in the spec are screens 1-3;
+# Claude drafted screens 4-6 and all the explanations. Review them, then delete
+# the draft_by line.
+id: spot-the-mistake
+title: "Spot the Data Protection Mistake"
+draft_by: "claude (screens 4–6 and explanations drafted from the spec in content.md)"
+intro:
+  - "Six screens and snippets from a startup's codebase. For each one, decide: is this a data protection problem, or is it fine?"
+startLabel: "Start"
+start: s1
+
+meters:
+  - { id: score, label: "Correct", start: 0, min: 0, max: 6 }
+
+scenes:
+  - id: s1
+    stage: "1 of 6 · Sign-up form"
+    title: "The newsletter box"
+    code: |
+      Create your account
+      Email     [ jane@example.ie        ]
+      Password  [ ••••••••••             ]
+      [x] Send me news and offers by email
+      [ Sign up ]
+    next: s2
+    choices:
+      - { id: s1-bad, label: "Data protection problem", effects: { score: 1 }, feedback: "Right. Consent has to be an active opt-in. A pre-ticked box isn't consent, and it's one of the most common things regulators fine." }
+      - { id: s1-ok, label: "Looks fine", feedback: "Not quite. The box is ticked for the user. Consent must be a clear, active choice, so the box should start unticked." }
+
+  - id: s2
+    stage: "2 of 6 · Server log"
+    title: "A helpful log line"
+    code: |
+      logger.info(`Password reset requested for ${user.email}, token=${resetToken}`)
+    next: s3
+    choices:
+      - { id: s2-ok, label: "Looks fine", feedback: "Not quite. Anyone who can read the logs (or the log vendor) can now take over the account. Personal data and secrets don't belong in logs." }
+      - { id: s2-bad, label: "Data protection problem", effects: { score: 1 }, feedback: "Right. That's an email address plus a live reset token in plain text. Log an event ID, not the user's data." }
+
+  - id: s3
+    stage: "3 of 6 · Analytics call"
+    title: "A step-counter app's analytics"
+    code: |
+      analytics.track("daily_steps", {
+        fullName: user.fullName,
+        lat: location.latitude,   // 52.66381
+        lng: location.longitude,  // -8.62670
+        steps: today.steps,
+      })
+    next: s4
+    choices:
+      - { id: s3-bad, label: "Data protection problem", effects: { score: 1 }, feedback: "Right. A step counter doesn't need a full name or a precise location in its analytics. Data minimisation: send an anonymous ID and the step count." }
+      - { id: s3-ok, label: "Looks fine", feedback: "Not quite. Full name plus GPS to five decimal places shows where someone lives and walks, sent to a third party, for a feature that only needs a number." }
+
+  - id: s4
+    stage: "4 of 6 · Checkout"
+    title: "Buying a subscription"
+    code: |
+      Email           [ jane@example.ie ]
+      Card number     [ •••• •••• •••• 4242 ]
+      Billing address [ ... ]
+      By paying you agree to our Terms. See how we use your data: Privacy notice
+      [ Pay €9 ]
+    next: s5
+    choices:
+      - { id: s4-bad, label: "Data protection problem", feedback: "Not here. You need these details to take payment and deliver the subscription. That's “necessary for the contract”, a lawful basis that doesn't need consent." }
+      - { id: s4-ok, label: "Looks fine", effects: { score: 1 }, feedback: "Right. Necessary for the contract, with a clear privacy notice. Consent isn't the only lawful basis." }
+
+  - id: s5
+    stage: "5 of 6 · Delete account"
+    title: "The “Delete my account” button"
+    code: |
+      async function deleteAccount(userId) {
+        await db.users.update(userId, { deleted: true })
+        // profile, photos and analytics history kept "in case they come back"
+      }
+    next: s6
+    choices:
+      - { id: s5-ok, label: "Looks fine", feedback: "Not quite. A soft-delete flag isn't erasure. The right to erasure means the data actually goes, including in third-party tools, within a month." }
+      - { id: s5-bad, label: "Data protection problem", effects: { score: 1 }, feedback: "Right. Keeping everything “just in case” breaks storage limitation and the right to erasure. Build real deletion early; retrofitting it is expensive." }
+
+  - id: s6
+    stage: "6 of 6 · Crash reporting"
+    title: "Crash reporter setup"
+    code: |
+      Sentry.init({
+        dsn: process.env.SENTRY_DSN,
+        sendDefaultPii: false,   // no IPs, cookies or user details
+        beforeSend: scrubEmails,
+      })
+    next: end
+    choices:
+      - { id: s6-bad, label: "Data protection problem", feedback: "This one's fine. Personal data is switched off by default and scrubbed before it leaves your servers. That's privacy by design." }
+      - { id: s6-ok, label: "Looks fine", effects: { score: 1 }, feedback: "Right. Default PII off, plus a scrubber. You still need the vendor on your processor list, but this is privacy by design." }
+
+endings:
+  - id: sharp
+    title: "Privacy-minded engineer"
+    when: { meter: score, gte: 6 }
+    text: "Six out of six. You'd catch these in code review before they ship."
+  - id: good
+    title: "Good instincts"
+    when: { meter: score, gte: 4 }
+    text: "Most of them right. Look back at the ones you missed: they're the ones that slip through code review."
+  - id: review
+    title: "Worth another read"
+    text: "Several of these would have shipped. Re-read Key Concepts above, then play again."

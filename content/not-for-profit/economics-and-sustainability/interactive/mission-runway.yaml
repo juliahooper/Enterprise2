@@ -1,0 +1,6 @@
+# Mission and Runway Simulator: a hand-built component
+# (components/interactive/MissionRunwaySim.tsx) built from the spec in this
+# section's "Interactive Element" notes.
+id: mission-runway
+title: "Mission and Runway Simulator"
+component: mission-runway

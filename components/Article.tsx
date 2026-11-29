@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { Interactive } from "@/lib/game/schema";
+import { InteractiveView } from "./interactive/InteractiveView";
 import type { ReviewTarget } from "./writer/ReviewLayer";
 import { ReviewLayer } from "./writer/WriterShell";
 
@@ -10,7 +13,17 @@ import { ReviewLayer } from "./writer/WriterShell";
  * - ```mermaid blocks are drawn as diagrams (black-and-white theme)
  * The HTML comes from our own markdown at build time.
  */
-export function Article({ html, pageKey, review }: { html: string; pageKey: string; review?: ReviewTarget }) {
+export function Article({
+  html,
+  pageKey,
+  review,
+  interactives = [],
+}: {
+  html: string;
+  pageKey: string;
+  review?: ReviewTarget;
+  interactives?: Interactive[];
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
   const setRef = useCallback((el: HTMLDivElement | null) => {
@@ -30,9 +43,21 @@ export function Article({ html, pageKey, review }: { html: string; pageKey: stri
     void renderMermaid(root);
   }, [html]);
 
+  // Games mount into the slots the markdown pipeline left in the HTML.
+  const [slots, setSlots] = useState<Array<{ el: HTMLElement; game: Interactive }>>([]);
+  useEffect(() => {
+    if (!root) return;
+    const found = Array.from(root.querySelectorAll<HTMLElement>(".interactive-slot[data-interactive]")).flatMap((el) => {
+      const game = interactives.find((g) => g.id === el.dataset.interactive);
+      return game ? [{ el, game }] : [];
+    });
+    setSlots(found);
+  }, [root, html, interactives]);
+
   return (
     <>
       <div ref={setRef} className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      {slots.map(({ el, game }) => createPortal(<InteractiveView game={game} />, el, game.id))}
       {ReviewLayer && review && root && <ReviewLayer root={root} {...review} />}
     </>
   );

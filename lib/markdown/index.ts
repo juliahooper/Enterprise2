@@ -13,6 +13,7 @@ import {
   rehypeCollectToc,
   rehypeDropEmptySections,
   rehypeDropLeadingTitle,
+  rehypeInteractives,
   rehypeLinksAndTables,
   rehypeMermaid,
   rehypeRestoreCurrency,
@@ -40,6 +41,8 @@ export interface RenderOptions {
    * `offset` is where the body starts in the file (after frontmatter).
    */
   sourceOffsets?: { offset: number };
+  /** Games built for this page: placed into the "Interactive Element" section (or at `<!-- interactive: id -->`). */
+  interactives?: Array<{ id: string; title: string }>;
 }
 
 export interface RenderResult {
@@ -73,7 +76,8 @@ export async function renderMarkdown(source: string, options: RenderOptions): Pr
     .use(rehypeRaw)
     .use(rehypeRestoreCurrency)
     .use(rehypeWriterNotes, { writer: options.writer })
-    .use(rehypeDropLeadingTitle, { title: options.title });
+    .use(rehypeDropLeadingTitle, { title: options.title })
+    .use(rehypeInteractives, { games: options.interactives ?? [], writer: options.writer });
 
   if (!options.writer) processor.use(rehypeDropEmptySections);
   if (options.sourceOffsets) {
