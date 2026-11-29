@@ -16,6 +16,7 @@ import {
   rehypeLinksAndTables,
   rehypeMermaid,
   rehypeRestoreCurrency,
+  rehypeSourceOffsets,
   rehypeWriterNotes,
   type TocItem,
 } from "./plugins";
@@ -34,6 +35,11 @@ export interface RenderOptions {
   writer: boolean;
   /** Page title; a matching leading `# Title` in the body is dropped. */
   title?: string;
+  /**
+   * Writer build: tag rendered text with raw-file offsets for editing.
+   * `offset` is where the body starts in the file (after frontmatter).
+   */
+  sourceOffsets?: { offset: number };
 }
 
 export interface RenderResult {
@@ -51,6 +57,7 @@ const schema: SanitizeSchema = {
   tagNames: [...(defaultSchema.tagNames ?? []), "aside"],
   attributes: {
     ...attrs,
+    "*": [...(attrs["*"] ?? []), "dataS", "dataE", "dataBs", "dataBe"],
     aside: [["className", "writer-note"], "dataKind"],
     div: [...(attrs.div ?? []), ["className", "interactive-slot"], "dataInteractive"],
     code: [["className", /^language-./, "math-inline", "math-display"]],
@@ -69,6 +76,9 @@ export async function renderMarkdown(source: string, options: RenderOptions): Pr
     .use(rehypeDropLeadingTitle, { title: options.title });
 
   if (!options.writer) processor.use(rehypeDropEmptySections);
+  if (options.sourceOffsets) {
+    processor.use(rehypeSourceOffsets, { body: source, offset: options.sourceOffsets.offset });
+  }
 
   const file = await processor
     .use(rehypeSanitize, schema)

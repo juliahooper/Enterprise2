@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReviewTarget } from "./writer/ReviewLayer";
+import { ReviewLayer } from "./writer/WriterShell";
 
 /**
  * Renders a section's HTML and brings its interactive bits to life:
@@ -8,8 +10,13 @@ import { useEffect, useRef } from "react";
  * - ```mermaid blocks are drawn as diagrams (black-and-white theme)
  * The HTML comes from our own markdown at build time.
  */
-export function Article({ html, pageKey }: { html: string; pageKey: string }) {
-  const ref = useRef<HTMLDivElement>(null);
+export function Article({ html, pageKey, review }: { html: string; pageKey: string; review?: ReviewTarget }) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+  const setRef = useCallback((el: HTMLDivElement | null) => {
+    ref.current = el;
+    setRoot(el);
+  }, []);
 
   useEffect(() => {
     const root = ref.current;
@@ -23,7 +30,12 @@ export function Article({ html, pageKey }: { html: string; pageKey: string }) {
     void renderMermaid(root);
   }, [html]);
 
-  return <div ref={ref} className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
+  return (
+    <>
+      <div ref={setRef} className="prose" dangerouslySetInnerHTML={{ __html: html }} />
+      {ReviewLayer && review && root && <ReviewLayer root={root} {...review} />}
+    </>
+  );
 }
 
 function enableChecklists(root: HTMLElement, pageKey: string): () => void {

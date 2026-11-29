@@ -77,7 +77,7 @@ function readSource(absPath: string): SourceFile {
   const raw = bytes.toString("utf8");
   const { data, content } = matter(raw);
   return {
-    file: path.relative(process.cwd(), absPath).split(path.sep).join("/"),
+    file: ["content", ...path.relative(CONTENT_DIR, absPath).split(path.sep)].join("/"),
     raw,
     frontmatter: data as Partial<Frontmatter>,
     body: content,
@@ -145,7 +145,11 @@ export function getTopicSlugs(pathSlug: string): string[] {
 async function toDoc(src: SourceFile, fallbackTitle: string): Promise<ContentDoc> {
   const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);
   const title = isPlaceholder ? fallbackTitle : (src.frontmatter.title as string);
-  const rendered = await renderMarkdown(src.body, { writer: WRITER_MODE, title });
+  const rendered = await renderMarkdown(src.body, {
+    writer: WRITER_MODE,
+    title,
+    sourceOffsets: WRITER_MODE ? { offset: src.bodyOffset } : undefined,
+  });
   return {
     frontmatter: {
       status: "draft",
@@ -185,6 +189,85 @@ export function getWriterDocs(pathSlug: string, topicSlug: string): string[] {
   return markdownFiles(dir)
     .map((name) => `content/${pathSlug}/${topicSlug}/${name}`)
     .filter((file) => file !== section?.file);
+}
+
+function docSlug(file: string): string {
+  return path.posix.basename(file, ".md");
+}
+
+/** Writer-only docs (e.g. game design notes) as pages: /<path>/<topic>/docs/<doc> */
+export function getWriterDocSlugs(pathSlug: string, topicSlug: string): string[] {
+  return getWriterDocs(pathSlug, topicSlug).map(docSlug);
+}
+
+export async function getWriterDoc(pathSlug: string, topicSlug: string, doc: string): Promise<ContentDoc> {
+  const file = getWriterDocs(pathSlug, topicSlug).find((f) => docSlug(f) === doc);
+  if (!file) throw new Error(`No writer doc ${doc} in content/${pathSlug}/${topicSlug}`);
+  const src = readSource(path.join(CONTENT_DIR, contentRelative(file) as string));
+  const h1 = /^#\s+(.+)$/m.exec(src.body)?.[1]?.trim();
+  return toDoc(src, h1 ?? doc);
+}
+
+export interface SectionInfo {
+  /** Site route of the page showing this file */
+  page: string;
+  file: string;
+  path: string;
+  title: string;
+  authorId?: string;
+}
+
+/**
+ * Every reviewable page and who owns it. Writer docs belong to the author of
+ * the section they sit beside. Used by the review API for permissions and
+ * the inbox.
+ */
+export function getSectionIndex(): SectionInfo[] {
+  const out: SectionInfo[] = [];
+  for (const pathSlug of getPathSlugs()) {
+    const home = readSource(path.join(CONTENT_DIR, pathSlug, "home.md"));
+    out.push({
+      page: `/${pathSlug}`,
+      file: home.file,
+      path: pathSlug,
+      title: isPlaceholderTitle(home.frontmatter.title) ? (PATH_LABELS[pathSlug] ?? pathSlug) : (home.frontmatter.title as string),
+      authorId: resolveAuthor(home.frontmatter.author)?.id,
+    });
+    for (const topicSlug of getTopicSlugs(pathSlug)) {
+      const src = findSection(pathSlug, topicSlug) as SourceFile;
+      const authorId = resolveAuthor(src.frontmatter.author)?.id;
+      const title = isPlaceholderTitle(src.frontmatter.title) ? "Untitled topic (in progress)" : (src.frontmatter.title as string);
+      const page = `/${pathSlug}/${topicSlug}`;
+      out.push({ page, file: src.file, path: pathSlug, title, authorId });
+      for (const file of getWriterDocs(pathSlug, topicSlug)) {
+        out.push({ page: `${page}/docs/${docSlug(file)}`, file, path: pathSlug, title: `${title} (writer doc)`, authorId });
+      }
+    }
+  }
+  return out;
+}
+
+/** `content/a/b.md` → `a/b.md`, or undefined if the path leaves content/ or isn't markdown. */
+function contentRelative(file: string): string | undefined {
+  if (!file.startsWith("content/") || !file.endsWith(".md")) return undefined;
+  const rel = path.posix.normalize(file.slice("content/".length));
+  return rel.startsWith("..") || path.posix.isAbsolute(rel) ? undefined : rel;
+}
+
+/** Read a content file's current text from disk (writer build only, for "Edit source"). */
+export function readContentFile(file: string): string | undefined {
+  const rel = contentRelative(file);
+  if (!rel) return undefined;
+  // Joined from CONTENT_DIR inline so the bundler only traces content/.
+  const abs = path.join(CONTENT_DIR, rel);
+  return fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : undefined;
+}
+
+/** Overwrite a content file (local development only: stands in for a GitHub commit). */
+export function writeContentFile(file: string, text: string): void {
+  const rel = contentRelative(file);
+  if (!rel) throw new Error("Not a content file");
+  fs.writeFileSync(path.join(CONTENT_DIR, rel), text, "utf8");
 }
 
 export function getNavTree(): NavPath[] {

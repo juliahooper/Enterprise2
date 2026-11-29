@@ -105,6 +105,7 @@ button[aria-pressed="true"] {
   border-bottom: 1px solid var(--rule);
   padding: 0.75rem 1.25rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -517,5 +518,378 @@ body[data-mode="writer"] .writer-note::before {
   .site-body,
   .page {
     display: block;
+  }
+}
+
+/* ---------- Writer mode ---------- */
+
+.writer-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.mode-toggle {
+  display: inline-flex;
+}
+
+.mode-toggle button + button {
+  border-left: 0;
+}
+
+.link-button {
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  background: none;
+}
+
+.name-picker {
+  border: 1px solid var(--rule);
+  padding: 1.25rem 1.5rem;
+  max-width: 32rem;
+}
+
+.name-picker::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.name-picker h2 {
+  margin-top: 0;
+}
+
+.name-picker ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+}
+
+.name-picker ul button {
+  width: 100%;
+  text-align: left;
+}
+
+.name-picker-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+#review-panel,
+body[data-mode="writer"] .page-toc {
+  display: none;
+}
+
+body[data-mode="writer"] #review-panel {
+  display: block;
+}
+
+body[data-mode="writer"] .page {
+  grid-template-columns: minmax(0, var(--content-width)) 22rem;
+}
+
+body[data-mode="writer"] .page-aside {
+  max-height: calc(100vh - 2rem);
+}
+
+.page-single {
+  grid-template-columns: minmax(0, var(--content-width));
+}
+
+/* Labels and highlights: the only colour on the site. */
+.label-chip {
+  display: inline-block;
+  border: 1px solid var(--rule);
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.label-comment {
+  background: var(--label-comment);
+}
+
+.label-suggestion {
+  background: var(--label-suggestion);
+}
+
+.label-question {
+  background: var(--label-question);
+}
+
+.label-praise {
+  background: var(--label-praise);
+}
+
+mark.hl {
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+mark.hl-comment {
+  background: var(--label-comment);
+}
+
+mark.hl-question {
+  background: var(--label-question);
+}
+
+mark.hl-praise {
+  background: var(--label-praise);
+}
+
+mark.hl-resolved {
+  background: none;
+  text-decoration: underline dotted;
+}
+
+del.sugg-del,
+ins.sugg-ins {
+  background: var(--label-suggestion);
+  cursor: pointer;
+}
+
+del.sugg-del {
+  text-decoration: line-through;
+}
+
+ins.sugg-ins {
+  text-decoration: underline;
+}
+
+mark.is-active,
+del.is-active,
+ins.is-active {
+  outline: 2px solid var(--fg);
+}
+
+.is-editing {
+  outline: 2px dashed var(--fg);
+  outline-offset: 4px;
+}
+
+.review-ui {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.block-tools,
+.edit-bar,
+.comment-bar {
+  position: absolute;
+  z-index: 20;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  padding: 0.4rem;
+}
+
+.block-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  width: 5.5rem;
+}
+
+/* Writer mode: a left gutter for the "Suggest edit / Source" buttons. */
+body[data-mode="writer"] .page-main {
+  padding-left: 6rem;
+}
+
+.block-tools button {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+}
+
+.edit-bar,
+.comment-bar {
+  width: min(28rem, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  box-shadow: 3px 3px 0 var(--fg);
+}
+
+.edit-bar-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.review-ui textarea,
+.review-ui input:not([type="checkbox"]) {
+  width: 100%;
+  border: 1px solid var(--rule);
+  padding: 0.3rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.review-ui label {
+  display: block;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.review-actions button {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.55rem;
+}
+
+.review-error {
+  border-left: 3px solid var(--fg);
+  padding-left: 0.5rem;
+  font-weight: 600;
+}
+
+.source-dialog {
+  border: 1px solid var(--rule);
+  width: min(48rem, calc(100vw - 2rem));
+}
+
+.source-dialog textarea {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  margin-bottom: 0.5rem;
+}
+
+.review-panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.review-summary,
+.review-help,
+.review-empty {
+  color: var(--muted);
+  margin: 0.25rem 0;
+}
+
+.review-toggle {
+  margin: 0.25rem 0;
+}
+
+.thread-list,
+.replies,
+.inbox-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.thread,
+.inbox-item {
+  border: 1px solid var(--rule);
+  border-left-width: 6px;
+  padding: 0.5rem 0.6rem;
+  margin-bottom: 0.6rem;
+  background: var(--bg);
+}
+
+.thread.is-active {
+  box-shadow: 3px 3px 0 var(--fg);
+}
+
+.thread.is-closed {
+  opacity: 0.7;
+}
+
+.label-border-comment {
+  border-left-color: var(--label-comment);
+}
+
+.label-border-suggestion {
+  border-left-color: var(--label-suggestion);
+}
+
+.label-border-question {
+  border-left-color: var(--label-question);
+}
+
+.label-border-praise {
+  border-left-color: var(--label-praise);
+}
+
+.thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0 0 0.35rem;
+}
+
+.thread-time {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.thread-quote {
+  margin: 0.25rem 0;
+  padding-left: 0.5rem;
+  border-left: 2px solid #999;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.thread-body,
+.replies p {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+}
+
+.thread-note {
+  margin: 0.25rem 0;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.replies li {
+  border-top: 1px solid #ddd;
+  padding-top: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.thread-reply {
+  margin: 0.4rem 0;
+}
+
+.sugg-diff p {
+  margin: 0.25rem 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.inbox-section {
+  margin-bottom: 2rem;
+}
+
+.inbox-last {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  body[data-mode="writer"] .page-main {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  body[data-mode="writer"] .page {
+    grid-template-columns: minmax(0, var(--content-width));
+  }
+
+  body[data-mode="writer"] .page-aside {
+    display: block;
+    position: static;
+    max-height: none;
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
   }
 }

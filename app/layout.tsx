@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/Sidebar";
+import { WriterControls } from "@/components/writer/WriterShell";
 import { getNavTree } from "@/lib/content";
+import { WRITER_MODE } from "@/lib/flags";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -24,6 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Link href="/" className="site-title">
             Enterprise2: What comes after ISE?
           </Link>
+          {/* Server side: client exports are never null here, so gate on the flag itself. */}
+          {WRITER_MODE && WriterControls && <WriterControls />}
         </header>
         <div className="site-body">
           <Sidebar nav={nav} />

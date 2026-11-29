@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { WRITER_MODE } from "@/lib/flags";
 import { Article } from "@/components/Article";
 import {
   AuthorTag,
@@ -6,9 +7,12 @@ import {
   EmptySection,
   PageToc,
   PrevNext,
+  ReviewPanelSlot,
   StatusLabel,
+  UnknownAuthorNote,
+  WriterDocLinks,
 } from "@/components/PageParts";
-import { PATH_LABELS, getPathSlugs, getTopic, getTopicSlugs } from "@/lib/content";
+import { PATH_LABELS, getPathSlugs, getTopic, getTopicSlugs, getWriterDocSlugs } from "@/lib/content";
 
 export function generateStaticParams() {
   return getPathSlugs().flatMap((path) =>
@@ -46,15 +50,27 @@ export default async function TopicPage({
           <p className="page-meta">
             <AuthorTag author={topic.author} raw={topic.frontmatter.author} />
             <StatusLabel status={topic.frontmatter.status} />
+            <UnknownAuthorNote author={topic.author} raw={topic.frontmatter.author} />
           </p>
         </header>
 
-        {topic.isEmpty ? <EmptySection /> : <Article html={topic.contentHtml} pageKey={href} />}
+        <WriterDocLinks base={href} docs={getWriterDocSlugs(pathSlug, topicSlug)} />
+
+        {topic.isEmpty && !WRITER_MODE ? (
+          <EmptySection />
+        ) : (
+          <Article
+            html={topic.contentHtml}
+            pageKey={href}
+            review={{ page: href, file: topic.file, sha: topic.sha, path: pathSlug, authorId: topic.author?.id }}
+          />
+        )}
 
         <PrevNext href={href} />
       </article>
       <aside className="page-aside">
         <PageToc toc={topic.toc} />
+        <ReviewPanelSlot />
       </aside>
     </div>
   );

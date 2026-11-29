@@ -96,6 +96,44 @@ export function rehypeWriterNotes(options: { writer: boolean }) {
   };
 }
 
+const SOURCE_BLOCKS = new Set([
+  "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "table", "td", "th", "details",
+]);
+
+/**
+ * Writer build only: record where rendered text came from in the markdown
+ * file, so inline edits and "Edit source" can be turned back into exact
+ * file changes.
+ * - Text runs that are a verbatim copy of their source get wrapped in
+ *   `<span data-s data-e>` (raw-file offsets). Text behind escapes or
+ *   entities doesn't match its source slice and is left unwrapped.
+ * - Block elements get `data-bs`/`data-be` covering their whole source.
+ */
+export function rehypeSourceOffsets(options: { body: string; offset: number }) {
+  return (tree: Root) => {
+    visit(tree, (node, index, parent) => {
+      const pos = node.position;
+      const s = pos?.start?.offset;
+      const e = pos?.end?.offset;
+      if (s === undefined || e === undefined) return;
+
+      if (node.type === "element" && SOURCE_BLOCKS.has(node.tagName)) {
+        node.properties.dataBs = s + options.offset;
+        node.properties.dataBe = e + options.offset;
+        return;
+      }
+      if (node.type === "text" && parent && index !== undefined && node.value.trim()) {
+        if (options.body.slice(s, e) !== node.value) return;
+        parent.children[index] = el("span", { dataS: s + options.offset, dataE: e + options.offset }, [
+          { type: "text", value: node.value },
+        ]);
+        return SKIP;
+      }
+      return undefined;
+    });
+  };
+}
+
 /** Put back the `$` signs that `maskCurrency` hid from the math parser. */
 export function rehypeRestoreCurrency() {
   return (tree: Root) => {
@@ -153,7 +191,7 @@ export function rehypeMermaid() {
       const code = node.children.find((c): c is Element => c.type === "element");
       const classes = code?.properties?.className;
       if (!code || !Array.isArray(classes) || !classes.includes("language-mermaid")) return;
-      parent.children[index] = el("div", { className: ["mermaid-diagram"] }, [
+      parent.children[index] = el("div", { className: ["mermaid-diagram"], dataBs: node.properties.dataBs, dataBe: node.properties.dataBe }, [
         el("pre", { className: ["mermaid-src"] }, [{ type: "text", value: toString(code) }]),
       ]);
       return SKIP;

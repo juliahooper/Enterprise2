@@ -78,6 +78,38 @@ export function PrevNext({ href }: { href: string }) {
   );
 }
 
+/** Writer build only: where the review threads panel mounts (replaces the TOC in writer mode). */
+export function ReviewPanelSlot() {
+  if (!WRITER_MODE) return null;
+  return <div id="review-panel" />;
+}
+
+/** Writer build only: flag an author name that isn't on the roster. */
+export function UnknownAuthorNote({ author, raw }: { author?: TeamMember; raw?: string }) {
+  if (!WRITER_MODE || author || !raw || /^your name/i.test(raw.trim())) return null;
+  return (
+    <span className="writer-only status-label" title="Fix the author field in the frontmatter">
+      author &quot;{raw}&quot; isn&apos;t on the roster
+    </span>
+  );
+}
+
+/** Writer build only: links to writer docs that sit beside this section. */
+export function WriterDocLinks({ base, docs }: { base: string; docs: string[] }) {
+  if (!WRITER_MODE || docs.length === 0) return null;
+  return (
+    <aside className="writer-note writer-docs">
+      Writer docs for this section:{" "}
+      {docs.map((d, i) => (
+        <span key={d}>
+          {i > 0 && ", "}
+          <Link href={`${base}/docs/${d}`}>{d}</Link>
+        </span>
+      ))}
+    </aside>
+  );
+}
+
 export function EmptySection() {
   return <p className="empty-section">This section is still being written.</p>;
 }
