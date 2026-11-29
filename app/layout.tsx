@@ -17,8 +17,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const nav = getNavTree();
 
   return (
-    <html lang="en">
-      <body>
+    // Browser extensions (e.g. SwiftRead, Grammarly) add attributes to <html>/<body> before
+    // React hydrates. This only ignores attribute differences on these two elements.
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
