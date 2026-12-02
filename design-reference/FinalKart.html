@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kart builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Lexend:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0820}
+a{color:#FFD23F}a:hover{color:#FF4FB0}
+.pbx{background:#1A1440;box-shadow:0 -4px 0 0 #3A2E80,0 4px 0 0 #3A2E80,-4px 0 0 0 #3A2E80,4px 0 0 0 #3A2E80}
+.lab{font-family:'Press Start 2P',monospace;font-size:11px;color:#FFD23F;margin:0 0 10px}
+.sw{width:44px;height:44px;border:0;cursor:pointer;padding:0}
+.pill{border:0;cursor:pointer;padding:12px 16px;font-family:'Press Start 2P',monospace;font-size:11px}
+.sw:focus-visible,.pill:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+</helmet>
+<div style="width:100%;background:#0B0820;color:#E9E3FF;font-family:'Lexend',sans-serif;font-size:18px;line-height:1.5">
+<div style="max-width:1280px;margin:0 auto">
+<nav style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:18px 40px">
+<a href="#" style="text-decoration:none;font-family:'Press Start 2P',monospace;font-size:14px;color:#FFFDF7">ISE Grand Prix</a>
+<span style="font-family:'Press Start 2P',monospace;font-size:11px;color:#FFD23F">&#9664; <a href="FinalLanding.dc.html" style="color:#FFD23F">World map</a></span>
+</nav>
+<header style="padding:12px 40px 24px">
+<h1 style="margin:0;font-family:'Press Start 2P',monospace;font-weight:400;font-size:33px;line-height:1.1;color:#FFFDF7">Build your kart</h1>
+<p style="margin:8px 0 0;max-width:720px">Pick it once. Your kart waits on the cliff on the world map, drives to whichever world you choose, and sits at the start line of every checkpoint.</p>
+</header>
+
+<div style="display:flex;flex-wrap:wrap;gap:36px;padding:0 40px 48px;align-items:flex-start">
+
+<div style="flex:1 1 460px;min-width:0">
+<div class="pbx" style="padding:24px;background:#120C2E">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><div class="lab" style="margin:0">Rear view</div><div style="font-family:'Press Start 2P',monospace;font-size:13px;color:#FFFDF7">{{name}} #{{num}}</div></div>
+<div style="background:linear-gradient(#2E2A80,#A2509F 70%,#E287B5);margin-top:12px;padding:24px 0 0;position:relative">
+<svg viewBox="0 0 24 22" width="320" style="display:block;margin:0 auto" shape-rendering="crispEdges" role="img" aria-label="{{ariaRear}}">
+<rect x="2" y="20" width="20" height="2" fill="#00000055"/>
+<sc-if value="{{wStd}}" hint-placeholder-val="{{ true }}"><rect x="1" y="13" width="5" height="7" fill="#22212B"/><rect x="18" y="13" width="5" height="7" fill="#22212B"/><rect x="1" y="15" width="5" height="1" fill="#3B3946"/><rect x="1" y="17" width="5" height="1" fill="#3B3946"/><rect x="18" y="15" width="5" height="1" fill="#3B3946"/><rect x="18" y="17" width="5" height="1" fill="#3B3946"/></sc-if>
+<sc-if value="{{wBig}}" hint-placeholder-val="{{ false }}"><rect x="0" y="11" width="6" height="9" fill="#22212B"/><rect x="18" y="11" width="6" height="9" fill="#22212B"/><rect x="0" y="13" width="6" height="1" fill="#3B3946"/><rect x="0" y="16" width="6" height="1" fill="#3B3946"/><rect x="18" y="13" width="6" height="1" fill="#3B3946"/><rect x="18" y="16" width="6" height="1" fill="#3B3946"/></sc-if>
+<sc-if value="{{wSlick}}" hint-placeholder-val="{{ false }}"><rect x="1" y="14" width="5" height="6" fill="#22212B"/><rect x="18" y="14" width="5" height="6" fill="#22212B"/><rect x="1" y="16" width="5" height="1" fill="{{trim}}"/><rect x="18" y="16" width="5" height="1" fill="{{trim}}"/></sc-if>
+<rect x="8" y="7" width="8" height="5" fill="#2B2350"/>
+<sc-if value="{{sClassic}}" hint-placeholder-val="{{ true }}"><rect x="5" y="11" width="14" height="6" fill="{{body}}"/><rect x="4" y="15" width="16" height="2" fill="#2B2350"/><rect x="3" y="8" width="18" height="2" fill="{{trim}}"/><rect x="7" y="10" width="1" height="2" fill="#2B2350"/><rect x="16" y="10" width="1" height="2" fill="#2B2350"/></sc-if>
+<sc-if value="{{sSpeed}}" hint-placeholder-val="{{ false }}"><rect x="4" y="13" width="16" height="4" fill="{{body}}"/><rect x="3" y="14" width="1" height="3" fill="{{trim}}"/><rect x="20" y="14" width="1" height="3" fill="{{trim}}"/><rect x="4" y="16" width="16" height="1" fill="#2B2350"/><rect x="2" y="9" width="20" height="2" fill="{{trim}}"/><rect x="6" y="11" width="1" height="2" fill="#2B2350"/><rect x="17" y="11" width="1" height="2" fill="#2B2350"/></sc-if>
+<sc-if value="{{sBuggy}}" hint-placeholder-val="{{ false }}"><rect x="6" y="10" width="12" height="7" fill="{{body}}"/><rect x="5" y="15" width="14" height="2" fill="#2B2350"/><rect x="6" y="3" width="1" height="7" fill="{{trim}}"/><rect x="17" y="3" width="1" height="7" fill="{{trim}}"/><rect x="6" y="3" width="12" height="1" fill="{{trim}}"/></sc-if>
+<rect x="8" y="16" width="2" height="1" fill="#9A98A8"/><rect x="14" y="16" width="2" height="1" fill="#9A98A8"/>
+<rect x="9" y="12" width="6" height="3" fill="#FFFDF7"/>
+<text x="12" y="14.4" font-family="Press Start 2P" font-size="1.8" text-anchor="middle" fill="#2B2350">{{num}}</text>
+<rect x="9" y="0" width="6" height="1" fill="{{helmet}}"/><rect x="8" y="1" width="8" height="6" fill="{{helmet}}"/><rect x="8" y="3" width="8" height="1" fill="{{trim}}"/><rect x="11" y="1" width="2" height="6" fill="{{trim}}" opacity=".5"/>
+</svg>
+<div style="height:28px;background:#140F33;margin-top:6px;background-image:repeating-linear-gradient(90deg,#FFD23F 0 24px,transparent 24px 72px);background-size:100% 3px;background-position:0 12px;background-repeat:no-repeat"></div>
+</div>
+
+<div class="lab" style="margin-top:22px">Side view</div>
+<div style="background:#140F33;padding:12px 0 0">
+<svg viewBox="0 0 34 20" width="300" style="display:block;margin:0 auto" shape-rendering="crispEdges" role="img" aria-label="{{ariaSide}}">
+<sc-if value="{{sClassic}}" hint-placeholder-val="{{ true }}"><rect x="6" y="11" width="21" height="4" fill="{{body}}"/><rect x="27" y="12" width="4" height="3" fill="{{body}}"/><rect x="31" y="13" width="1" height="2" fill="{{trim}}"/><rect x="9" y="7" width="2" height="4" fill="{{trim}}"/><rect x="2" y="7" width="6" height="2" fill="{{trim}}"/><rect x="4" y="9" width="1" height="2" fill="#2B2350"/></sc-if>
+<sc-if value="{{sSpeed}}" hint-placeholder-val="{{ false }}"><rect x="4" y="12" width="25" height="3" fill="{{body}}"/><rect x="29" y="13" width="4" height="2" fill="{{body}}"/><rect x="1" y="8" width="7" height="2" fill="{{trim}}"/><rect x="3" y="10" width="1" height="2" fill="#2B2350"/><rect x="8" y="11" width="18" height="1" fill="{{trim}}"/></sc-if>
+<sc-if value="{{sBuggy}}" hint-placeholder-val="{{ false }}"><rect x="7" y="9" width="18" height="6" fill="{{body}}"/><rect x="25" y="11" width="3" height="4" fill="{{body}}"/><rect x="10" y="2" width="1" height="7" fill="{{trim}}"/><rect x="20" y="2" width="1" height="7" fill="{{trim}}"/><rect x="10" y="2" width="11" height="1" fill="{{trim}}"/></sc-if>
+<rect x="12" y="7" width="5" height="4" fill="#2B2350"/>
+<rect x="12" y="2" width="6" height="5" fill="{{helmet}}"/><rect x="16" y="3" width="2" height="2" fill="#2B2350"/><rect x="12" y="4" width="4" height="1" fill="{{trim}}"/>
+<text x="20" y="14.3" font-family="Press Start 2P" font-size="2" fill="#FFFDF7">{{num}}</text>
+<sc-if value="{{wStd}}" hint-placeholder-val="{{ true }}"><rect x="5" y="14" width="6" height="6" fill="#22212B"/><rect x="23" y="14" width="6" height="6" fill="#22212B"/><rect x="7" y="16" width="2" height="2" fill="#9A98A8"/><rect x="25" y="16" width="2" height="2" fill="#9A98A8"/></sc-if>
+<sc-if value="{{wBig}}" hint-placeholder-val="{{ false }}"><rect x="4" y="13" width="7" height="7" fill="#22212B"/><rect x="23" y="13" width="7" height="7" fill="#22212B"/><rect x="6" y="15" width="3" height="3" fill="#9A98A8"/><rect x="25" y="15" width="3" height="3" fill="#9A98A8"/></sc-if>
+<sc-if value="{{wSlick}}" hint-placeholder-val="{{ false }}"><rect x="5" y="15" width="6" height="5" fill="#22212B"/><rect x="23" y="15" width="6" height="5" fill="#22212B"/><rect x="5" y="17" width="6" height="1" fill="{{trim}}"/><rect x="23" y="17" width="6" height="1" fill="{{trim}}"/></sc-if>
+</svg>
+<div style="height:10px;background-image:repeating-linear-gradient(90deg,#FFD23F 0 24px,transparent 24px 72px);background-size:100% 3px;background-position:0 4px;background-repeat:no-repeat"></div>
+</div>
+</div>
+</div>
+
+<div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;gap:20px;flex-wrap:wrap">
+<div style="flex:1 1 220px"><label for="rname" class="lab" style="display:block">Racer name</label>
+<input id="rname" type="text" maxlength="12" value="{{name}}" onChange="{{setName}}" style="width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;background:#1A1440;color:#FFFDF7;border:0;box-shadow:0 0 0 3px #3A2E80"></div>
+<div style="flex:0 0 auto"><div class="lab">Number</div><div style="display:flex;align-items:center;gap:10px">
+<button type="button" class="pill" aria-label="Lower number" onClick="{{numDown}}" style="background:#1A1440;color:#FFFDF7;box-shadow:0 0 0 3px #3A2E80">&minus;</button>
+<span style="font-family:'Press Start 2P',monospace;font-size:16px;min-width:40px;text-align:center" aria-live="polite">{{num}}</span>
+<button type="button" class="pill" aria-label="Raise number" onClick="{{numUp}}" style="background:#1A1440;color:#FFFDF7;box-shadow:0 0 0 3px #3A2E80">+</button></div></div>
+</div>
+<div><div class="lab">Body colour</div><div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{bodies}}" as="s" hint-placeholder-count="8"><button type="button" class="sw" aria-label="{{s.name}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="{{s.style}}"></button></sc-for></div></div>
+<div><div class="lab">Trim and spoiler</div><div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{trims}}" as="s" hint-placeholder-count="6"><button type="button" class="sw" aria-label="{{s.name}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="{{s.style}}"></button></sc-for></div></div>
+<div><div class="lab">Helmet</div><div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{helmets}}" as="s" hint-placeholder-count="6"><button type="button" class="sw" aria-label="{{s.name}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}" style="{{s.style}}"></button></sc-for></div></div>
+<div><div class="lab">Body style</div><div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{shapes}}" as="p" hint-placeholder-count="3"><button type="button" class="pill" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div></div>
+<div><div class="lab">Wheels</div><div style="display:flex;gap:12px;flex-wrap:wrap"><sc-for list="{{wheels}}" as="p" hint-placeholder-count="3"><button type="button" class="pill" aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:6px">
+<button type="button" class="pill" onClick="{{shuffle}}" style="background:#1A1440;color:#FFFDF7;box-shadow:0 0 0 3px #3A2E80">Randomise</button>
+<a href="FinalLanding.dc.html" style="text-decoration:none;background:#FF4FB0;color:#000;padding:12px 18px;font-family:'Press Start 2P',monospace;font-size:11px">Save and back to the map</a></div>
+<p style="margin:0;font-size:15px;color:#B9AEE6">Saved in this browser only. No account and no personal data: the name can be anything.</p>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1120}}'>
+const BODY=[['Red','#E5322D'],['Orange','#FF8A5C'],['Yellow','#FFD23F'],['Green','#2FB65A'],['Mint','#3DF5A0'],['Blue','#2F6FD6'],['Violet','#8A4FE0'],['Pink','#FF4FB0']];
+const TRIM=[['Ink','#2B2350'],['White','#FFFDF7'],['Gold','#FFD23F'],['Cyan','#3DF5FF'],['Pink','#FF4FB0'],['Silver','#9A98A8']];
+const HELM=[['White','#FFFDF7'],['Gold','#FFD23F'],['Red','#E5322D'],['Blue','#5FB6FF'],['Violet','#C08BFF'],['Black','#22212B']];
+const SHAPES=[['classic','Classic'],['speed','Speedster'],['buggy','Buggy']];
+const WHEELS=[['std','Standard'],['big','Big'],['slick','Slick']];
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const body = s.body || '#E5322D', trim = s.trim || '#FFD23F', helmet = s.helmet || '#FFFDF7', shape = s.shape || 'classic', wheel = s.wheel || 'std';
+    const num = s.num || 7, name = s.name === undefined ? 'Racer' : s.name;
+    const sw = (list, cur, key) => list.map(x => ({ name: x[0], on: x[1] === cur, style: 'background:' + x[1] + ';box-shadow:' + (x[1] === cur ? '0 0 0 3px #0B0820,0 0 0 6px #FFD23F' : '0 0 0 3px #3A2E80'), pick: () => this.setState({ [key]: x[1] }) }));
+    const pl = (list, cur, key) => list.map(x => ({ label: x[1], on: x[0] === cur, style: x[0] === cur ? 'background:#FFD23F;color:#000' : 'background:#1A1440;color:#FFFDF7;box-shadow:0 0 0 3px #3A2E80', pick: () => this.setState({ [key]: x[0] }) }));
+    const nm = c => (BODY.concat(TRIM, HELM).find(x => x[1] === c) || ['custom'])[0].toLowerCase();
+    const shapeName = SHAPES.find(x => x[0] === shape)[1];
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    return {
+      body, trim, helmet, num, name: name || 'Racer',
+      sClassic: shape === 'classic', sSpeed: shape === 'speed', sBuggy: shape === 'buggy',
+      wStd: wheel === 'std', wBig: wheel === 'big', wSlick: wheel === 'slick',
+      bodies: sw(BODY, body, 'body'), trims: sw(TRIM, trim, 'trim'), helmets: sw(HELM, helmet, 'helmet'),
+      shapes: pl(SHAPES, shape, 'shape'), wheels: pl(WHEELS, wheel, 'wheel'),
+      setName: e => this.setState({ name: e.target.value.slice(0, 12) }),
+      numUp: () => this.setState({ num: num >= 99 ? 1 : num + 1 }), numDown: () => this.setState({ num: num <= 1 ? 99 : num - 1 }),
+      shuffle: () => this.setState({ body: pick(BODY)[1], trim: pick(TRIM)[1], helmet: pick(HELM)[1], shape: pick(SHAPES)[0], wheel: pick(WHEELS)[0], num: 1 + Math.floor(Math.random() * 99) }),
+      ariaRear: 'Your kart from behind: a ' + nm(body) + ' ' + shapeName + ' with ' + nm(trim) + ' trim, a ' + nm(helmet) + ' helmet and number ' + num + '.',
+      ariaSide: 'Your kart from the side: a ' + nm(body) + ' ' + shapeName + ', number ' + num + '.'
+    };
+  }
+}
+</script>
+</body>
+</html>

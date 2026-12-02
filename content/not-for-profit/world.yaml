@@ -1,0 +1,131 @@
+# World data for the path home page. Drafted by Claude from the sources listed;
+# path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
+world:
+  number: 4
+  city: Geneva
+  path_label: Not-for-profit & research
+  tagline: Build for a mission.
+  accent: '#C08BFF'
+  banner: /pixel/banners/geneva.svg
+  weather: moon
+what:
+- This road means writing software for a charity, an NGO, a public body or a research lab. The organisation
+  exists for a mission, not for profit, so the roadmap is set by the people it serves, by funders and
+  by science.
+- 'It is bigger than people think: Ireland has about 11,500 registered charities [1], and the sector employs
+  roughly one in eight workers [2]. Since October 2025, Ireland is also an associate member of CERN, so
+  Irish citizens can apply for its staff jobs and fellowships [3].'
+facts:
+- big: 11,466
+  text: registered charities in Ireland at the end of 2025 [1]
+- big: 1 in 8
+  text: workers in Ireland are employed in the charity sector [2]
+- big: Oct 2025
+  text: Ireland joins CERN as an associate member [3]
+imagine:
+- It's June 2027. You've just finished ISE, and you've joined a three-person tech team at a health charity.
+  Your app helps nurses book home visits for patients at risk.
+- The data is as sensitive as it gets, there's no security team, and next year's budget depends on a grant
+  report due in March. A big donor wants a new feature; the nurses want the old one to stop crashing.
+- Whose needs come first? How do you keep patient data safe on a charity budget? And how do you prove
+  the software is making a difference?
+racer_profile:
+  photo: PLACEHOLDER
+  name: PLACEHOLDER
+  role: engineer, [Charity or research lab]
+  quote: 'PLACEHOLDER: what keeps you working for a mission rather than for a bigger salary?'
+  consent: Written consent needed before publishing (brief rule).
+checkpoint_icons:
+- icon: heart
+  title: Ethics
+  game: Who Should Have Access?
+- icon: shield
+  title: GDPR
+  game: Ship It or Block It
+- icon: scales
+  title: Corruption and governance
+  game: Governance quiz
+- icon: sprout
+  title: Economics and sustainability
+  game: Mission and Runway Simulator
+fit_check:
+  basis: They are based on the dimensions of public service motivation [4].
+  questions:
+  - q: 'A problem in your community makes you:'
+    options:
+    - label: Want to build something to fix it
+      points: 2
+    - label: Donate or share a post
+      points: 1
+    - label: Feel bad, then move on
+      points: 0
+  - q: Would you take a lower salary for work you believe in?
+    options:
+    - label: Yes, a real cut
+      points: 2
+    - label: A small one
+      points: 1
+    - label: 'No'
+      points: 0
+  - q: 'Writing a grant report to prove your impact sounds:'
+    options:
+    - label: Worth it
+      points: 2
+    - label: A necessary chore
+      points: 1
+    - label: Painful
+      points: 0
+  - q: 'Your users are vulnerable people, not paying customers. That feels:'
+    options:
+    - label: Motivating
+      points: 2
+    - label: A big responsibility
+      points: 1
+    - label: Not for me
+      points: 0
+  - q: 'A research problem that may take ten years to solve:'
+    options:
+    - label: Sounds amazing
+      points: 2
+    - label: Interesting, if I can see progress
+      points: 1
+    - label: Too slow
+      points: 0
+  - q: 'Public policy and how decisions get made:'
+    options:
+    - label: I want to shape it
+      points: 2
+    - label: I follow it
+      points: 1
+    - label: Not interested
+      points: 0
+  results:
+  - min: 70
+    title: Pole position
+    text: 'Strong public service motivation: you want your code to serve people and a mission. Start with
+      the Ethics checkpoint.'
+  - min: 40
+    title: In the pack
+    text: You care about impact but also about pay and pace. A mission-driven company, or research after
+      a few years in industry, could fit.
+  - min: 0
+    title: Pit crew for now
+    text: Mission-first work may not be your road right now, and that is fine. Try the Zurich or Dublin
+      worlds.
+sources:
+- 'Charities Regulator, Annual Report 2025: 11,466 registered charities at the end of 2025 (via Law Society
+  Gazette, July 2026).'
+- 'Charities Regulator, 2023 figures: an estimated 281,250 people employed in the charity sector, almost
+  one in eight workers (via Law Society Gazette, July 2024).'
+- CERN, Ireland becomes an Associate Member State of CERN (22 October 2025); RTÉ News on eligibility for
+  staff positions and fellowships. home.cern
+- Perry (1996), Measuring public service motivation, Journal of Public Administration Research and Theory
+  6(1).
+draft_by: claude
+suggested_pre_reading:
+  note: Suggestions only, NOT rendered. Path lead copies what they want into home.md under "## Pre-reading
+    Questions".
+  questions:
+  - Would you take a lower salary to work on something you believe in? How much lower?
+  - 'Who should decide what a charity''s software does: donors, staff, or the people it serves?'
+  - What is the worst thing that could happen if a charity's app leaked its data?

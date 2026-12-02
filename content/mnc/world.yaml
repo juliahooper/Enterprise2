@@ -1,0 +1,128 @@
+# World data for the path home page. Drafted by Claude from the sources listed;
+# path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
+world:
+  number: 3
+  city: Zurich
+  path_label: Multinational
+  tagline: Join a big tech company.
+  accent: '#5FB6FF'
+  banner: /pixel/banners/zurich.svg
+  weather: snow
+what:
+- Joining a multinational means working at a company with thousands of engineers, offices in many countries
+  and products used by millions. You join a team inside a much bigger machine, with code review, on-call
+  rotas, design docs and a promotion ladder.
+- 'In Ireland this is the most common first job in tech: multinationals backed by IDA Ireland employ about
+  312,000 people, around 11% of all employment [1]. Zurich is home to Google''s largest engineering office
+  outside the US [2].'
+facts:
+- big: 312,468
+  text: people work for IDA Ireland client companies (2025) [1]
+- big: ~11%
+  text: of all employment in Ireland [1]
+- big: 2 → 5,000
+  text: Google Zurich, from two staff in 2004 to space for 5,000 [2]
+imagine:
+- It's June 2027. You've just finished ISE, and you've accepted a graduate offer at a big tech company.
+  Week one is laptops, security training and a 40-page onboarding doc.
+- Your first ticket is a one-line change to a service that handles 80,000 requests a second. It needs
+  two code reviews, a design sign-off and a staged rollout across three regions.
+- How do you get noticed in a team of 30? Who decides what you work on? And what do you do when your manager
+  asks you to ship something that you think hurts users?
+racer_profile:
+  photo: PLACEHOLDER
+  name: PLACEHOLDER
+  role: software engineer, [Company]
+  quote: 'PLACEHOLDER: what helped you most in your first year at a large company?'
+  consent: Written consent needed before publishing (brief rule).
+checkpoint_icons:
+- icon: planner
+  title: Project management
+  game: Mini-game TBC
+- icon: tbc
+  title: Topic 2 (TBC)
+  game: Mini-game TBC
+- icon: tbc
+  title: Topic 3 (TBC)
+  game: Mini-game TBC
+- icon: heart
+  title: Ethics
+  game: Choose Your Next Step
+fit_check:
+  basis: 'They flip the founder traits: research finds managers score differently from entrepreneurs on
+    four of the Big Five [3], and people who prefer established firms value different job features [4].'
+  questions:
+  - q: 'A clear grad programme with mentors sounds:'
+    options:
+    - label: Ideal
+      points: 2
+    - label: Useful for a year or two
+      points: 1
+    - label: Boring
+      points: 0
+  - q: 'Would you rather:'
+    options:
+    - label: Own a small part of a product used by millions
+      points: 2
+    - label: Either, depending on the team
+      points: 1
+    - label: Own a whole product used by hundreds
+      points: 0
+  - q: 'A process needs three sign-offs before you can ship. You:'
+    options:
+    - label: 'Get it: big systems need guardrails'
+      points: 2
+    - label: Grumble, then do it
+      points: 1
+    - label: Look for the exit
+      points: 0
+  - q: How important is a predictable salary and benefits?
+    options:
+    - label: Very
+      points: 2
+    - label: Somewhat
+      points: 1
+    - label: Not much
+      points: 0
+  - q: 'You disagree with a team decision. You:'
+    options:
+    - label: Write it up, argue it, then commit
+      points: 2
+    - label: Mention it once
+      points: 1
+    - label: Go and build it your own way
+      points: 0
+  - q: 'Specialising deeply in one area (say, distributed storage) sounds:'
+    options:
+    - label: Great
+      points: 2
+    - label: Fine for now
+      points: 1
+    - label: Too narrow
+      points: 0
+  results:
+  - min: 70
+    title: Pole position
+    text: 'You value scale, structure and learning from experts: classic multinational strengths. Read
+      the Ethics checkpoint before your first launch.'
+  - min: 40
+    title: In the pack
+    text: You would do well at a big company but might get restless. A scale-up could give you both.
+  - min: 0
+    title: Pit crew for now
+    text: Big-company process may frustrate you. Try the Dublin or San Francisco worlds.
+sources:
+- 'IDA Ireland, Annual Report 2025: on-the-ground employment in client companies reached 312,468, around
+  11% of total national employment. idaireland.com'
+- 'Google, Zurich calling: expanding our European tech hub (2016); swissinfo.ch (2004 opening with two
+  staff). blog.google'
+- Zhao & Seibert (2006), Journal of Applied Psychology 91(2). doi:10.1037/0021-9010.91.2.259
+- Roach & Sauermann (2015), Management Science 61(9).
+draft_by: claude
+suggested_pre_reading:
+  note: Suggestions only, NOT rendered. Path lead copies what they want into home.md under "## Pre-reading
+    Questions".
+  questions:
+  - Would you rather build something used by a billion people, or own something used by a thousand?
+  - Who decides what you work on at a big company?
+  - Your manager asks you to ship a feature you think is unfair to some users. What do you do?

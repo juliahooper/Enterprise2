@@ -1,0 +1,122 @@
+# World data for the path home page. Drafted by Claude from the sources listed;
+# path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
+world:
+  number: 1
+  city: San Francisco
+  path_label: Founder
+  tagline: Start your own company.
+  accent: '#FF8A5C'
+  banner: /pixel/banners/san-francisco.svg
+  weather: sunset
+what:
+- Founding means starting a company from nothing. You pick the problem, build the first version, find
+  the first customers, and decide whether to raise money to keep going. You own a big slice of something
+  that is worth nothing yet.
+- It is the highest-risk road. Around one in five new businesses closes within its first year [1]. It
+  is also the road with the most say over what gets built, and who you build it with.
+facts:
+- big: 1 in 5
+  text: new US businesses close in year one [1]
+- big: $500k
+  text: Y Combinator's standard investment, for 7% plus a stake set later [2]
+- big: ~500
+  text: early founders a year on Enterprise Ireland's New Frontiers [3]
+imagine:
+- It's June 2027. You've just handed in your final ISE project, and Stripe has offered you a graduate
+  role in Dublin.
+- Instead, you and two classmates register a company to turn your residency side project, a shift-swap
+  app for hospital nurses, into a business. You have six months of savings, a New Frontiers application
+  due Friday, and nobody has paid you a cent yet.
+- Who owns what? What do you build first? When does the money run out?
+racer_profile:
+  photo: PLACEHOLDER
+  name: PLACEHOLDER
+  role: co-founder, [Company]
+  quote: 'PLACEHOLDER: what surprised you most in your first year as a founder?'
+  consent: Written consent needed before publishing (brief rule).
+checkpoint_icons:
+- icon: contract
+  title: Founder contracts
+  game: Founders’ Agreement Stress Test
+- icon: shop
+  title: Commercialisation
+  game: Customer Interview Simulator
+- icon: coins
+  title: Finance and valuation
+  game: Runway and Dilution Simulator
+- icon: scales
+  title: Corruption and governance
+  game: Mini-game TBC
+fit_check:
+  basis: Each one maps to a trait research links with founders [4] [5].
+  questions:
+  - q: 'A free weekend. You would rather:'
+    options:
+    - label: Try a framework you have never used
+      points: 2
+    - label: Polish something you already know
+      points: 1
+    - label: Log off completely
+      points: 0
+  - q: 'Group project, no deadline set. You:'
+    options:
+    - label: Set one and write the plan
+      points: 2
+    - label: Work in bursts when it suits
+      points: 1
+    - label: Wait for someone else to
+      points: 0
+  - q: 'Your demo crashes in front of a client. You:'
+    options:
+    - label: Laugh, switch to slides, fix it tonight
+      points: 2
+    - label: Push through, then stew for days
+      points: 1
+    - label: Want the floor to swallow you
+      points: 0
+  - q: 'Two offers: a salary at a big company, or 10% of a three-person startup:'
+    options:
+    - label: The 10%
+      points: 2
+    - label: Depends on the team
+      points: 1
+    - label: The salary
+      points: 0
+  - q: 'Your co-founder keeps shipping buggy code. You:'
+    options:
+    - label: Raise it with them today
+      points: 2
+    - label: Drop hints
+      points: 1
+    - label: Quietly fix it yourself
+      points: 0
+  - q: 'Your task spec is two lines long. You feel:'
+    options:
+    - label: 'Free: I will figure it out'
+      points: 2
+    - label: I ask a few questions, then start
+      points: 1
+    - label: Stuck until I get more detail
+      points: 0
+  results:
+  - min: 70
+    title: Pole position
+    text: 'You answered like many founders do: curious, organised, calm under pressure and happy to have
+      hard conversations.'
+  - min: 40
+    title: In the pack
+    text: 'Some founder traits, some not. Plenty of founders start as early employees first: try the Dublin
+      world too.'
+  - min: 0
+    title: Pit crew for now
+    text: The founder road may not suit you right now. The Zurich and Geneva worlds might fit better.
+sources:
+- 'US Bureau of Labor Statistics, The Economics Daily (2024): 34.7% of establishments born in 2013 were
+  still operating in 2023; the biggest drop is in year one. bls.gov/opub/ted/2024'
+- 'Y Combinator, YC’s $500,000 standard deal: $125k for 7% plus $375k on an uncapped SAFE. ycombinator.com/deal'
+- 'Enterprise Ireland, New Frontiers class of 2025: almost 500 in Phase 1, 158 in Phase 2. enterprise-ireland.com'
+- Zhao & Seibert (2006), The Big Five personality dimensions and entrepreneurial status, Journal of Applied
+  Psychology 91(2). doi:10.1037/0021-9010.91.2.259
+- Stewart & Roth (2001), Risk propensity differences between entrepreneurs and managers, Journal of Applied
+  Psychology 86(1). Contested by Miner & Raju (2004).
+draft_by: 'claude (founder: built from Ciarán''s home.md)'

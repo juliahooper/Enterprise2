@@ -14,6 +14,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/**", "coverage/**", "node_modules/**", ".next/**"],
+    ignores: ["dist/**", "coverage/**", "node_modules/**", ".next/**", "design-reference/**"],
   },
 );

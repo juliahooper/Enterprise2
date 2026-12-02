@@ -1,0 +1,128 @@
+# World data for the path home page. Drafted by Claude from the sources listed;
+# path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
+world:
+  number: 2
+  city: Dublin
+  path_label: Startup
+  tagline: Join a small team early.
+  accent: '#3DF5A0'
+  banner: /pixel/banners/dublin.svg
+  weather: rain
+what:
+- 'Joining a startup means being one of the first ten or twenty people at a young company. You won''t
+  own the idea, but you will own big pieces of the product: there''s no platform team, no legal team down
+  the hall, and your code reaches customers this week.'
+- Researchers call these people joiners. They share founders' appetite for risk and freedom, but don't
+  want to be the one in charge [1]. Pay is often part salary, part share options, and Ireland has a tax
+  scheme built for exactly that [2].
+facts:
+- big: 40,000 sq ft
+  text: Dogpatch Labs at CHQ, Ireland’s largest startup hub [3]
+- big: 0%
+  text: income tax, USC and PRSI on gains when you exercise qualifying KEEP share options [2]
+- big: ~4,200
+  text: PhD students surveyed in the founder-or-joiner study [1]
+imagine:
+- 'It''s June 2027. You''ve just finished ISE, and a 12-person fintech in Dogpatch Labs has offered you
+  a job: a bit less salary than the big companies, plus share options.'
+- On day one you're given the payments service and told the customer demo is on Thursday. There's no onboarding
+  doc. The CTO sits two desks away and also does support.
+- What do you ship first? Who do you ask? And what are those options actually worth?
+racer_profile:
+  photo: PLACEHOLDER
+  name: PLACEHOLDER
+  role: engineer, [Startup]
+  quote: 'PLACEHOLDER: what do you wish you had known before joining an early-stage startup?'
+  consent: Written consent needed before publishing (brief rule).
+checkpoint_icons:
+- icon: shop
+  title: Commercialisation for founding engineers
+  game: SlotBook Simulator
+- icon: lock
+  title: Data protection in a startup
+  game: Spot the Mistake
+- icon: tbc
+  title: Topic 3 (TBC)
+  game: Mini-game TBC
+- icon: tbc
+  title: Topic 4 (TBC)
+  game: Mini-game TBC
+fit_check:
+  basis: They are based on the preferences that separate joiners from founders and from people who prefer
+    big companies [1].
+  questions:
+  - q: 'A job ad says "wear many hats". You think:'
+    options:
+    - label: Perfect
+      points: 2
+    - label: Fine, for a while
+      points: 1
+    - label: Sounds chaotic
+      points: 0
+  - q: Would you trade some salary for share options?
+    options:
+    - label: Yes, if I believe in the product
+      points: 2
+    - label: A little
+      points: 1
+    - label: 'No: salary is certain'
+      points: 0
+  - q: Do you want to be the person who has the final say?
+    options:
+    - label: No, I want to build with someone who does
+      points: 2
+    - label: Sometimes
+      points: 1
+    - label: Yes, that is the point
+      points: 0
+  - q: 'A bug hits production on Friday evening. You:'
+    options:
+    - label: Jump in, it is my code too
+      points: 2
+    - label: Help if asked
+      points: 1
+    - label: It is on-call’s job
+      points: 0
+  - q: How much structure do you need in your first job?
+    options:
+    - label: 'Very little: I learn by doing'
+      points: 2
+    - label: Some mentoring would be nice
+      points: 1
+    - label: A clear grad programme
+      points: 0
+  - q: 'Your company might not exist in two years. That feels:'
+    options:
+    - label: Exciting
+      points: 2
+    - label: Worrying but OK
+      points: 1
+    - label: Like a deal-breaker
+      points: 0
+  results:
+  - min: 70
+    title: Pole position
+    text: 'You answered like a classic joiner: comfortable with risk and mess, and happy to build alongside
+      a founder rather than be one.'
+  - min: 40
+    title: In the pack
+    text: Some startup instincts, some pull towards structure. A scale-up of 100 to 300 people might be
+      your sweet spot.
+  - min: 0
+    title: Pit crew for now
+    text: Early startups may feel too chaotic right now. Try the Zurich world.
+sources:
+- Roach & Sauermann (2015), Founder or joiner? The role of preferences and context in shaping different
+  entrepreneurial interests, Management Science 61(9), 2160–2184.
+- 'Revenue, Key Employee Engagement Programme (KEEP): gains on exercising qualifying options are not subject
+  to income tax, USC or PRSI. revenue.ie'
+- Dogpatch Labs, About (chq Building, Dublin Docklands); Ireland’s largest startup hub at 40,000 sq ft.
+  dogpatchlabs.com
+draft_by: claude
+suggested_pre_reading:
+  note: Suggestions only, NOT rendered. Path lead copies what they want into home.md under "## Pre-reading
+    Questions".
+  questions:
+  - Would you rather own a whole feature at a small company, or a small part of a famous product?
+  - What would make share options worth a lower salary to you?
+  - Your startup collects customer data from day one. Who is responsible for protecting it?
