@@ -4,8 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Interactive } from "@/lib/game/schema";
 import { InteractiveView } from "./interactive/InteractiveView";
-import type { ReviewTarget } from "./writer/ReviewLayer";
-import { ReviewLayer } from "./writer/WriterShell";
 
 /**
  * Renders a section's HTML and brings its interactive bits to life:
@@ -16,12 +14,10 @@ import { ReviewLayer } from "./writer/WriterShell";
 export function Article({
   html,
   pageKey,
-  review,
   interactives = [],
 }: {
   html: string;
   pageKey: string;
-  review?: ReviewTarget;
   interactives?: Interactive[];
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -57,9 +53,7 @@ export function Article({
   return (
     <>
       <div ref={setRef} className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-      {slots.map(({ el, game }) => createPortal(<InteractiveView game={game} />, el, game.id))}
-      {ReviewLayer && review && root && <ReviewLayer root={root} {...review} />}
-    </>
+      {slots.map(({ el, game }) => createPortal(<InteractiveView game={game} />, el, game.id))}    </>
   );
 }
 

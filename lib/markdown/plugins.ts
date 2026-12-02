@@ -46,12 +46,11 @@ function isFinalEditNote(node: Element): boolean {
 }
 
 /**
- * HTML comments and "Final edit" blockquotes become writer notes. In the
- * writer build they render as grey asides (hidden in reader mode by CSS);
- * in the public build they are removed entirely.
+ * HTML comments and "Final edit" blockquotes are notes for the team, not
+ * content, so they are removed.
  * `<!-- interactive: id -->` comments become mount points for interactives.
  */
-export function rehypeWriterNotes(options: { writer: boolean }) {
+export function rehypeStripNotes() {
   return (tree: Root) => {
     visit(tree, (node, index, parent) => {
       if (!parent || index === undefined) return;
@@ -65,69 +64,13 @@ export function rehypeWriterNotes(options: { writer: boolean }) {
           });
           return SKIP;
         }
-        if (options.writer && node.value.trim()) {
-          // Keep indentation in multi-line planning notes; trim one-liners.
-          const value = node.value.replace(/^[ \t]*\n/, "").replace(/\s+$/, "");
-          parent.children[index] = el(
-            "aside",
-            { className: ["writer-note"], dataKind: "comment" },
-            [{ type: "text", value: value.includes("\n") ? value : value.trim() }],
-          );
-          return SKIP;
-        }
         parent.children.splice(index, 1);
         return [SKIP, index];
       }
 
       if (node.type === "element" && isFinalEditNote(node)) {
-        if (options.writer) {
-          parent.children[index] = el(
-            "aside",
-            { className: ["writer-note"], dataKind: "final-edit" },
-            node.children,
-          );
-          return SKIP;
-        }
         parent.children.splice(index, 1);
         return [SKIP, index];
-      }
-      return undefined;
-    });
-  };
-}
-
-const SOURCE_BLOCKS = new Set([
-  "p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "table", "td", "th", "details",
-]);
-
-/**
- * Writer build only: record where rendered text came from in the markdown
- * file, so inline edits and "Edit source" can be turned back into exact
- * file changes.
- * - Text runs that are a verbatim copy of their source get wrapped in
- *   `<span data-s data-e>` (raw-file offsets). Text behind escapes or
- *   entities doesn't match its source slice and is left unwrapped.
- * - Block elements get `data-bs`/`data-be` covering their whole source.
- */
-export function rehypeSourceOffsets(options: { body: string; offset: number }) {
-  return (tree: Root) => {
-    visit(tree, (node, index, parent) => {
-      const pos = node.position;
-      const s = pos?.start?.offset;
-      const e = pos?.end?.offset;
-      if (s === undefined || e === undefined) return;
-
-      if (node.type === "element" && SOURCE_BLOCKS.has(node.tagName)) {
-        node.properties.dataBs = s + options.offset;
-        node.properties.dataBe = e + options.offset;
-        return;
-      }
-      if (node.type === "text" && parent && index !== undefined && node.value.trim()) {
-        if (options.body.slice(s, e) !== node.value) return;
-        parent.children[index] = el("span", { dataS: s + options.offset, dataE: e + options.offset }, [
-          { type: "text", value: node.value },
-        ]);
-        return SKIP;
       }
       return undefined;
     });
@@ -143,14 +86,14 @@ function slot(id: string): Element {
 
 /**
  * Put built games on the page.
- * - `<!-- interactive: id -->` markers are already slots (see rehypeWriterNotes).
+ * - `<!-- interactive: id -->` markers are already slots (see rehypeStripNotes).
  * - Any other game for the page replaces the body of its "Interactive
- *   Element" section: the writer's spec becomes a writer note, and the
- *   heading becomes "Try it: <game>".
+ *   Element" section: the writer's spec is dropped, and the heading becomes
+ *   "Try it: <game>".
  * - With no such section, games go in a "Try it" section before the
  *   resources/references at the end.
  */
-export function rehypeInteractives(options: { games: Array<{ id: string; title: string }>; writer: boolean }) {
+export function rehypeInteractives(options: { games: Array<{ id: string; title: string }> }) {
   return (tree: Root) => {
     if (options.games.length === 0) return;
     const placed = new Set<string>();
@@ -176,13 +119,7 @@ export function rehypeInteractives(options: { games: Array<{ id: string; title: 
 
     let stop = at + 1;
     while (stop < kids.length && !(kids[stop]?.type === "element" && (kids[stop] as Element).tagName === "h2")) stop++;
-    const spec = kids.slice(at + 1, stop).filter((n) => !isBlank(n)) as ElementContent[];
-    const replacement: RootContent[] = [heading(title)];
-    if (options.writer && spec.length > 0) {
-      replacement.push(el("aside", { className: ["writer-note"], dataKind: "spec" }, spec));
-    }
-    replacement.push(...games.map((g) => slot(g.id)));
-    kids.splice(at, stop - at, ...replacement);
+    kids.splice(at, stop - at, heading(title), ...games.map((g) => slot(g.id)));
   };
 }
 
@@ -243,7 +180,7 @@ export function rehypeMermaid() {
       const code = node.children.find((c): c is Element => c.type === "element");
       const classes = code?.properties?.className;
       if (!code || !Array.isArray(classes) || !classes.includes("language-mermaid")) return;
-      parent.children[index] = el("div", { className: ["mermaid-diagram"], dataBs: node.properties.dataBs, dataBe: node.properties.dataBe }, [
+      parent.children[index] = el("div", { className: ["mermaid-diagram"] }, [
         el("pre", { className: ["mermaid-src"] }, [{ type: "text", value: toString(code) }]),
       ]);
       return SKIP;
@@ -286,11 +223,7 @@ export function rehypeCollectToc() {
         });
       }
     });
-    const hasContent = tree.children.some(
-      (c) =>
-        c.type === "element" &&
-        !(Array.isArray(c.properties.className) && c.properties.className.includes("writer-note")),
-    );
+    const hasContent = tree.children.some((c) => c.type === "element");
     file.data.toc = toc;
     file.data.isEmpty = !hasContent;
   };

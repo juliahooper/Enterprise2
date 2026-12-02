@@ -1,6 +1,5 @@
 /**
- * Group B roster: used for the writer-mode name picker, the @author tag on
- * each section, and deciding who can accept suggestions.
+ * Group B roster: used for the @author tag on each section.
  * Frontmatter `author` is free text ("Peter", "Ciarán Lynch (Path Lead)"),
  * so each person lists the aliases writers actually use.
  */
@@ -66,22 +65,5 @@ export function resolveAuthor(author: string | undefined): TeamMember | undefine
   if (!wanted) return undefined;
   return TEAM.find(
     (m) => normalise(m.name) === wanted || m.aliases.some((a) => normalise(a) === wanted),
-  );
-}
-
-/** Who may accept or reject a suggestion on a section. */
-export function canAccept(
-  userId: string,
-  section: { path: string; authorId?: string },
-): boolean {
-  const member = getMember(userId);
-  if (!member) return false;
-  if (section.authorId === userId) return true;
-  return member.roles.some(
-    (r) =>
-      r === "editorInChief" ||
-      r === "editor" ||
-      r === "productOwner" ||
-      r === `pathLead:${section.path}`,
   );
 }

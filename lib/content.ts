@@ -1,8 +1,6 @@
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { WRITER_MODE } from "./flags";
 import YAML from "yaml";
 import { parseInteractive, type Interactive } from "./game/schema";
 import { renderMarkdown, type TocItem } from "./markdown";
@@ -32,13 +30,8 @@ export interface Frontmatter {
 export interface SourceFile {
   /** Repo-relative path with forward slashes, e.g. content/founder/home.md */
   file: string;
-  raw: string;
   frontmatter: Partial<Frontmatter>;
   body: string;
-  /** Character offset of `body` within `raw` (frontmatter length). */
-  bodyOffset: number;
-  /** Git blob SHA of the file, so review comments know which version they were made on. */
-  sha: string;
 }
 
 export interface ContentDoc {
@@ -51,8 +44,6 @@ export interface ContentDoc {
   toc: TocItem[];
   isEmpty: boolean;
   file: string;
-  sha: string;
-  bodyOffset: number;
   /** Games and simulators built for this section (from its interactive/ folder). */
   interactives: Interactive[];
 }
@@ -69,24 +60,12 @@ export interface NavPath {
   topics: NavTopic[];
 }
 
-function gitBlobSha(raw: Buffer): string {
-  return createHash("sha1")
-    .update(`blob ${raw.length}\0`)
-    .update(raw)
-    .digest("hex");
-}
-
 function readSource(absPath: string): SourceFile {
-  const bytes = fs.readFileSync(absPath);
-  const raw = bytes.toString("utf8");
-  const { data, content } = matter(raw);
+  const { data, content } = matter(fs.readFileSync(absPath, "utf8"));
   return {
     file: ["content", ...path.relative(CONTENT_DIR, absPath).split(path.sep)].join("/"),
-    raw,
     frontmatter: data as Partial<Frontmatter>,
     body: content,
-    bodyOffset: raw.endsWith(content) ? raw.length - content.length : 0,
-    sha: gitBlobSha(bytes),
   };
 }
 
@@ -112,7 +91,7 @@ function markdownFiles(dir: string): string[] {
 
 /**
  * A topic folder's section is `content.md` if present, otherwise the first
- * `.md` file that has frontmatter. Other `.md` files are writer-only docs.
+ * `.md` file that has frontmatter. Other `.md` files (e.g. design notes) aren't published.
  */
 function findSection(pathSlug: string, topicSlug: string): SourceFile | undefined {
   const dir = path.join(CONTENT_DIR, pathSlug, topicSlug);
@@ -171,9 +150,7 @@ async function toDoc(src: SourceFile, fallbackTitle: string, interactives: Inter
   const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);
   const title = isPlaceholder ? fallbackTitle : (src.frontmatter.title as string);
   const rendered = await renderMarkdown(src.body, {
-    writer: WRITER_MODE,
     title,
-    sourceOffsets: WRITER_MODE ? { offset: src.bodyOffset } : undefined,
     interactives: interactives.map((g) => ({ id: g.id, title: g.title })),
   });
   return {
@@ -192,8 +169,6 @@ async function toDoc(src: SourceFile, fallbackTitle: string, interactives: Inter
     toc: rendered.toc,
     isEmpty: rendered.isEmpty,
     file: src.file,
-    sha: src.sha,
-    bodyOffset: src.bodyOffset,
     interactives,
   };
 }
@@ -207,94 +182,6 @@ export async function getTopic(pathSlug: string, topicSlug: string): Promise<Con
   const src = findSection(pathSlug, topicSlug);
   if (!src) throw new Error(`No section file in content/${pathSlug}/${topicSlug}`);
   return toDoc(src, "Untitled topic (in progress)", getInteractives(pathSlug, topicSlug));
-}
-
-/** Markdown files in a topic folder that aren't the section itself (e.g. game design docs). */
-export function getWriterDocs(pathSlug: string, topicSlug: string): string[] {
-  const section = findSection(pathSlug, topicSlug);
-  const dir = path.join(CONTENT_DIR, pathSlug, topicSlug);
-  return markdownFiles(dir)
-    .map((name) => `content/${pathSlug}/${topicSlug}/${name}`)
-    .filter((file) => file !== section?.file);
-}
-
-function docSlug(file: string): string {
-  return path.posix.basename(file, ".md");
-}
-
-/** Writer-only docs (e.g. game design notes) as pages: /<path>/<topic>/docs/<doc> */
-export function getWriterDocSlugs(pathSlug: string, topicSlug: string): string[] {
-  return getWriterDocs(pathSlug, topicSlug).map(docSlug);
-}
-
-export async function getWriterDoc(pathSlug: string, topicSlug: string, doc: string): Promise<ContentDoc> {
-  const file = getWriterDocs(pathSlug, topicSlug).find((f) => docSlug(f) === doc);
-  if (!file) throw new Error(`No writer doc ${doc} in content/${pathSlug}/${topicSlug}`);
-  const src = readSource(path.join(CONTENT_DIR, contentRelative(file) as string));
-  const h1 = /^#\s+(.+)$/m.exec(src.body)?.[1]?.trim();
-  return toDoc(src, h1 ?? doc);
-}
-
-export interface SectionInfo {
-  /** Site route of the page showing this file */
-  page: string;
-  file: string;
-  path: string;
-  title: string;
-  authorId?: string;
-}
-
-/**
- * Every reviewable page and who owns it. Writer docs belong to the author of
- * the section they sit beside. Used by the review API for permissions and
- * the inbox.
- */
-export function getSectionIndex(): SectionInfo[] {
-  const out: SectionInfo[] = [];
-  for (const pathSlug of getPathSlugs()) {
-    const home = readSource(path.join(CONTENT_DIR, pathSlug, "home.md"));
-    out.push({
-      page: `/${pathSlug}`,
-      file: home.file,
-      path: pathSlug,
-      title: isPlaceholderTitle(home.frontmatter.title) ? (PATH_LABELS[pathSlug] ?? pathSlug) : (home.frontmatter.title as string),
-      authorId: resolveAuthor(home.frontmatter.author)?.id,
-    });
-    for (const topicSlug of getTopicSlugs(pathSlug)) {
-      const src = findSection(pathSlug, topicSlug) as SourceFile;
-      const authorId = resolveAuthor(src.frontmatter.author)?.id;
-      const title = isPlaceholderTitle(src.frontmatter.title) ? "Untitled topic (in progress)" : (src.frontmatter.title as string);
-      const page = `/${pathSlug}/${topicSlug}`;
-      out.push({ page, file: src.file, path: pathSlug, title, authorId });
-      for (const file of getWriterDocs(pathSlug, topicSlug)) {
-        out.push({ page: `${page}/docs/${docSlug(file)}`, file, path: pathSlug, title: `${title} (writer doc)`, authorId });
-      }
-    }
-  }
-  return out;
-}
-
-/** `content/a/b.md` → `a/b.md`, or undefined if the path leaves content/ or isn't markdown. */
-function contentRelative(file: string): string | undefined {
-  if (!file.startsWith("content/") || !file.endsWith(".md")) return undefined;
-  const rel = path.posix.normalize(file.slice("content/".length));
-  return rel.startsWith("..") || path.posix.isAbsolute(rel) ? undefined : rel;
-}
-
-/** Read a content file's current text from disk (writer build only, for "Edit source"). */
-export function readContentFile(file: string): string | undefined {
-  const rel = contentRelative(file);
-  if (!rel) return undefined;
-  // Joined from CONTENT_DIR inline so the bundler only traces content/.
-  const abs = path.join(CONTENT_DIR, rel);
-  return fs.existsSync(abs) ? fs.readFileSync(abs, "utf8") : undefined;
-}
-
-/** Overwrite a content file (local development only: stands in for a GitHub commit). */
-export function writeContentFile(file: string, text: string): void {
-  const rel = contentRelative(file);
-  if (!rel) throw new Error("Not a content file");
-  fs.writeFileSync(path.join(CONTENT_DIR, rel), text, "utf8");
 }
 
 export function getNavTree(): NavPath[] {

@@ -51,7 +51,7 @@ describe("maskCurrency", () => {
 });
 
 describe("renderMarkdown", () => {
-  const reader = { writer: false };
+  const reader = {};
 
   it("keeps <details> reveals", async () => {
     const { html } = await renderMarkdown("<details>\n<summary>Show</summary>\n\nAnswer\n\n</details>", reader);
@@ -85,20 +85,13 @@ describe("renderMarkdown", () => {
     expect(html).toMatch(/<a href="\/local">y<\/a>/);
   });
 
-  it("strips writer notes and empty template sections for readers", async () => {
+  it("strips team notes and empty template sections", async () => {
     const src = "## Intro\n\nHello\n\n<!-- plan -->\n\n> **Final edit:** add a button\n\n## Exercise\n\n<!-- todo -->\n";
     const { html, toc } = await renderMarkdown(src, reader);
     expect(html).not.toContain("plan");
     expect(html).not.toContain("Final edit");
     expect(html).not.toContain("Exercise");
     expect(toc.map((t) => t.text)).toEqual(["Intro"]);
-  });
-
-  it("shows writer notes in the writer build", async () => {
-    const src = "## Intro\n\n<!-- plan -->\n\n> **Final edit:** add a button\n";
-    const { html } = await renderMarkdown(src, { writer: true });
-    expect(html).toContain('<aside class="writer-note" data-kind="comment">plan</aside>');
-    expect(html).toContain('data-kind="final-edit"');
   });
 
   it("keeps ordinary blockquotes", async () => {
@@ -117,9 +110,9 @@ describe("renderMarkdown", () => {
   });
 
   it("drops a leading h1 that repeats the page title", async () => {
-    const { html } = await renderMarkdown("# My Title\n\nBody", { writer: false, title: "My title" });
+    const { html } = await renderMarkdown("# My Title\n\nBody", { title: "My title" });
     expect(html).not.toContain("<h1");
-    const kept = await renderMarkdown("# Other\n\nBody", { writer: false, title: "My title" });
+    const kept = await renderMarkdown("# Other\n\nBody", { title: "My title" });
     expect(kept.html).toContain("<h1");
   });
 
@@ -136,34 +129,28 @@ describe("placing games", () => {
   const games = [{ id: "sim", title: "The Sim" }];
   const src = "## Exercise\n\nDo it.\n\n## Interactive Element (optional)\n\nSpec for the devs.\n\n## Additional Resources\n\n- link\n";
 
-  it("turns the Interactive Element section into the game for readers", async () => {
-    const { html, toc } = await renderMarkdown(src, { writer: false, interactives: games });
+  it("turns the Interactive Element section into the game", async () => {
+    const { html, toc } = await renderMarkdown(src, { interactives: games });
     expect(html).toContain('<div class="interactive-slot" data-interactive="sim"></div>');
     expect(html).not.toContain("Spec for the devs");
     expect(toc.map((t) => t.text)).toEqual(["Exercise", "Try it: The Sim", "Additional Resources"]);
   });
 
-  it("keeps the spec as a writer note in the writer build", async () => {
-    const { html } = await renderMarkdown(src, { writer: true, interactives: games });
-    expect(html).toMatch(/<aside class="writer-note" data-kind="spec">[\s\S]*Spec for the devs/);
-  });
-
   it("respects an explicit marker", async () => {
-    const { html } = await renderMarkdown("Intro\n\n<!-- interactive: sim -->\n\n## Interactive Element\n\nSpec\n", { writer: false, interactives: games });
+    const { html } = await renderMarkdown("Intro\n\n<!-- interactive: sim -->\n\n## Interactive Element\n\nSpec\n", { interactives: games });
     expect(html.match(/data-interactive="sim"/g)).toHaveLength(1);
     expect(html).not.toContain("Try it");
   });
 
   it("adds a Try it section before the resources when there's no spec section", async () => {
     const { toc } = await renderMarkdown("## Intro\n\nx\n\n## Additional Resources\n\n- y\n", {
-      writer: false,
       interactives: [{ id: "a", title: "A" }, { id: "b", title: "B" }],
     });
     expect(toc.map((t) => t.text)).toEqual(["Intro", "Try it", "Additional Resources"]);
   });
 
   it("appends at the end when there's nowhere better", async () => {
-    const { html } = await renderMarkdown("Just text.\n", { writer: false, interactives: games });
+    const { html } = await renderMarkdown("Just text.\n", { interactives: games });
     expect(html.trim().endsWith('<div class="interactive-slot" data-interactive="sim"></div>')).toBe(true);
   });
 });

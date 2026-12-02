@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEAM, canAccept, getMember, resolveAuthor } from "../lib/team";
+import { TEAM, getMember, resolveAuthor } from "../lib/team";
 
 describe("team roster", () => {
   it("has the 16 Group B members with unique ids", () => {
@@ -20,18 +20,6 @@ describe("team roster", () => {
     expect(resolveAuthor("Your name (Path Lead)")).toBeUndefined();
     expect(resolveAuthor(undefined)).toBeUndefined();
     expect(resolveAuthor("")).toBeUndefined();
-  });
-
-  it("lets authors, editors, the product owner and the path lead accept suggestions", () => {
-    const section = { path: "founder", authorId: "nathan-dobbyn" };
-    expect(canAccept("nathan-dobbyn", section)).toBe(true);
-    expect(canAccept("patrick-oshea", section)).toBe(true);
-    expect(canAccept("cian-mcnamara", section)).toBe(true);
-    expect(canAccept("julia-hooper", section)).toBe(true);
-    expect(canAccept("ciaran-lynch", section)).toBe(true);
-    expect(canAccept("peter-kennedy", section)).toBe(false);
-    expect(canAccept("andy-cao", section)).toBe(false);
-    expect(canAccept("nobody", section)).toBe(false);
   });
 
   it("looks members up by id", () => {

@@ -6,7 +6,6 @@ import {
   getReadingOrder,
   getTopic,
   getTopicSlugs,
-  getWriterDocs,
 } from "../lib/content.js";
 
 describe("content loader", () => {
@@ -20,11 +19,10 @@ describe("content loader", () => {
     }
   });
 
-  it("picks up a section that isn't named content.md", () => {
+  it("picks up a section that isn't named content.md", async () => {
     expect(getTopicSlugs("startup")).toContain("commercialisation");
-    expect(getWriterDocs("startup", "commercialisation")).toEqual([
-      "content/startup/commercialisation/slotbook-simulator-design.md",
-    ]);
+    const topic = await getTopic("startup", "commercialisation");
+    expect(topic.file).toBe("content/startup/commercialisation/commercialisation-founding-engineers.md");
   });
 
   it("orders written topics by topic_order and puts unstarted templates last", () => {
@@ -53,8 +51,6 @@ describe("content loader", () => {
     expect(topic.frontmatter.path).toBe("founder");
     expect(topic.contentHtml).toContain('class="katex"');
     expect(topic.file).toBe("content/founder/finance-valuation/content.md");
-    expect(topic.sha).toMatch(/^[0-9a-f]{40}$/);
-    expect(topic.bodyOffset).toBeGreaterThan(0);
   });
 
   it("throws for a folder with no section", async () => {

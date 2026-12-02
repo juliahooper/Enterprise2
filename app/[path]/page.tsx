@@ -1,17 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Article } from "@/components/Article";
-import {
-  AuthorTag,
-  Breadcrumb,
-  EmptySection,
-  PageToc,
-  PrevNext,
-  ReviewPanelSlot,
-  StatusLabel,
-  UnknownAuthorNote,
-} from "@/components/PageParts";
-import { WRITER_MODE } from "@/lib/flags";
+import { AuthorTag, Breadcrumb, EmptySection, PageToc, PrevNext } from "@/components/PageParts";
 import { getNavTree, getPathHome, getPathSlugs } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -38,20 +28,10 @@ export default async function PathPage({
           <h1>{home.title}</h1>
           <p className="page-meta">
             {!home.isPlaceholder && <AuthorTag author={home.author} raw={home.frontmatter.author} />}
-            <StatusLabel status={home.frontmatter.status} />
-            <UnknownAuthorNote author={home.author} raw={home.frontmatter.author} />
           </p>
         </header>
 
-        {home.isEmpty && !WRITER_MODE ? (
-          <EmptySection />
-        ) : (
-          <Article
-            html={home.contentHtml}
-            pageKey={href}
-            review={{ page: href, file: home.file, sha: home.sha, path: pathSlug, authorId: home.author?.id }}
-          />
-        )}
+        {home.isEmpty ? <EmptySection /> : <Article html={home.contentHtml} pageKey={href} />}
 
         <h2 id="topics">Topics on this path</h2>
         <ol className="topic-list">
@@ -68,7 +48,6 @@ export default async function PathPage({
       </article>
       <aside className="page-aside">
         <PageToc toc={[...home.toc, { depth: 2, id: "topics", text: "Topics on this path" }]} />
-        <ReviewPanelSlot />
       </aside>
     </div>
   );

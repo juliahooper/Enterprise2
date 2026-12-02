@@ -17,8 +17,7 @@ import {
   rehypeLinksAndTables,
   rehypeMermaid,
   rehypeRestoreCurrency,
-  rehypeSourceOffsets,
-  rehypeWriterNotes,
+  rehypeStripNotes,
   type TocItem,
 } from "./plugins";
 
@@ -32,15 +31,8 @@ declare module "vfile" {
 }
 
 export interface RenderOptions {
-  /** Writer build: keep writer notes and empty template sections. */
-  writer: boolean;
   /** Page title; a matching leading `# Title` in the body is dropped. */
   title?: string;
-  /**
-   * Writer build: tag rendered text with raw-file offsets for editing.
-   * `offset` is where the body starts in the file (after frontmatter).
-   */
-  sourceOffsets?: { offset: number };
   /** Games built for this page: placed into the "Interactive Element" section (or at `<!-- interactive: id -->`). */
   interactives?: Array<{ id: string; title: string }>;
 }
@@ -57,34 +49,25 @@ const attrs = defaultSchema.attributes ?? {};
 /** GitHub-style sanitising, plus the few extra elements our plugins emit. */
 const schema: SanitizeSchema = {
   ...defaultSchema,
-  tagNames: [...(defaultSchema.tagNames ?? []), "aside"],
   attributes: {
     ...attrs,
-    "*": [...(attrs["*"] ?? []), "dataS", "dataE", "dataBs", "dataBe"],
-    aside: [["className", "writer-note"], "dataKind"],
     div: [...(attrs.div ?? []), ["className", "interactive-slot"], "dataInteractive"],
     code: [["className", /^language-./, "math-inline", "math-display"]],
   },
 };
 
-export async function renderMarkdown(source: string, options: RenderOptions): Promise<RenderResult> {
-  const processor = unified()
+export async function renderMarkdown(source: string, options: RenderOptions = {}): Promise<RenderResult> {
+  const file = await unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkMath)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
     .use(rehypeRestoreCurrency)
-    .use(rehypeWriterNotes, { writer: options.writer })
+    .use(rehypeStripNotes)
     .use(rehypeDropLeadingTitle, { title: options.title })
-    .use(rehypeInteractives, { games: options.interactives ?? [], writer: options.writer });
-
-  if (!options.writer) processor.use(rehypeDropEmptySections);
-  if (options.sourceOffsets) {
-    processor.use(rehypeSourceOffsets, { body: source, offset: options.sourceOffsets.offset });
-  }
-
-  const file = await processor
+    .use(rehypeInteractives, { games: options.interactives ?? [] })
+    .use(rehypeDropEmptySections)
     .use(rehypeSanitize, schema)
     .use(rehypeKatex)
     .use(rehypeMermaid)

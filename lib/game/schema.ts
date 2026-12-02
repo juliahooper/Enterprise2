@@ -178,7 +178,7 @@ export const decisionGame = z.object({
   id: z.string(),
   title: z.string(),
   intro: text,
-  /** Set when Claude drafted the text; writer mode shows it as needing the author's review. */
+  /** Set when Claude drafted the text and the section author hasn't reviewed it yet. Not shown on the site. */
   draft_by: z.string().optional(),
   startLabel: z.string().default("Start"),
   start: z.string(),

@@ -51,8 +51,8 @@ with the real names and owners.
 ## How the site reads your file
 
 - Your section is `content.md`, or any other `.md` in your topic folder **that has
-  frontmatter**. Extra `.md` files without frontmatter (design docs, notes) are treated as
-  writer-only and don't appear on the public site.
+  frontmatter**. Extra `.md` files without frontmatter (design docs, notes) stay in the repo
+  for the team and don't appear on the site.
 - Topics are ordered by `topic_order`. Unstarted templates go to the end of the list.
 - `author` is matched against the team roster (`lib/team.ts`) to show the @name tag. First
   name, full name, or the nickname in the planning doc all work.
@@ -61,8 +61,7 @@ with the real names and owners.
   `$...$` / `$$...$$`. Money like `$20M` is fine next to maths. A `$...$` pair only counts
   as maths if it contains LaTeX (`\frac`, `^`, `_`, `{}`).
 - **Notes for editors or the web team** go in HTML comments (`<!-- ... -->`) or a blockquote
-  starting `> **Final edit:**`. Readers never see these. In writer mode they show as grey
-  "Writer note" boxes.
+  starting `> **Final edit:**`. Readers never see these.
 - Headings with nothing under them (like an unfilled template section) are hidden from
   readers.
 
@@ -74,11 +73,11 @@ validates every game when it builds, so a typo in a scene name fails the build w
 message telling you which file and line.
 
 - By default a game replaces your **"Interactive Element"** section on the public page.
-  Your spec stays visible to the team in writer mode. To put a game somewhere else, add
+  Your spec stays in the markdown file for the team. To put a game somewhere else, add
   `<!-- interactive: <id> -->` where you want it.
-- Files containing `draft_by: claude` have text Claude drafted from your spec. Writer mode
-  marks these. Rewrite anything that isn't right, delete the `draft_by` line, and update
-  your `ai_use` declaration.
+- Files containing `draft_by: claude` have text Claude drafted from your spec. Rewrite
+  anything that isn't right, delete the `draft_by` line, and update your `ai_use`
+  declaration.
 - The format (scenes, choices, effects, meters, endings, scorecard) is documented at the
   top of `lib/game/schema.ts`. `startup/commercialisation/interactive/slotbook.yaml` uses
   every feature, and `founder/contract-negotiations/interactive/founders-agreement.yaml`
