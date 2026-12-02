@@ -38,15 +38,19 @@ checkpoint_icons:
 - icon: contract
   title: Founder contracts
   game: Founders’ Agreement Stress Test
+  topic: contract-negotiations
 - icon: shop
   title: Commercialisation
   game: Customer Interview Simulator
+  topic: commercialisation
 - icon: coins
   title: Finance and valuation
   game: Runway and Dilution Simulator
+  topic: finance-valuation
 - icon: scales
   title: Corruption and governance
   game: Mini-game TBC
+  topic: corruption-and-governance
 fit_check:
   basis: Each one maps to a trait research links with founders [4] [5].
   questions:

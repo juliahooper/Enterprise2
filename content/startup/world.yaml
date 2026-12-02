@@ -38,15 +38,19 @@ checkpoint_icons:
 - icon: shop
   title: Commercialisation for founding engineers
   game: SlotBook Simulator
+  topic: commercialisation
 - icon: lock
   title: Data protection in a startup
   game: Spot the Mistake
+  topic: data-protection
 - icon: tbc
   title: Topic 3 (TBC)
   game: Mini-game TBC
+  topic: topic-3
 - icon: tbc
   title: Topic 4 (TBC)
   game: Mini-game TBC
+  topic: topic-4
 fit_check:
   basis: They are based on the preferences that separate joiners from founders and from people who prefer
     big companies [1].

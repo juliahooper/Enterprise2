@@ -39,15 +39,19 @@ checkpoint_icons:
 - icon: planner
   title: Project management
   game: Mini-game TBC
+  topic: topic-1
 - icon: tbc
   title: Topic 2 (TBC)
   game: Mini-game TBC
+  topic: topic-2
 - icon: tbc
   title: Topic 3 (TBC)
   game: Mini-game TBC
+  topic: topic-3
 - icon: heart
   title: Ethics
   game: Choose Your Next Step
+  topic: Ethics
 fit_check:
   basis: 'They flip the founder traits: research finds managers score differently from entrepreneurs on
     four of the Big Five [3], and people who prefer established firms value different job features [4].'
