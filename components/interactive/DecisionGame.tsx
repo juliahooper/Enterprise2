@@ -51,8 +51,36 @@ function MeterBar({ meter, value }: { meter: Meter; value: number }) {
   );
 }
 
+const KEYS = "ABCDEFGHIJ";
+
+function formatMeter(meter: Meter, value: number, withMax: boolean): string {
+  const shown = `${meter.prefix ?? ""}${value.toLocaleString("en-IE")}${meter.suffix ?? ""}`;
+  return withMax && meter.max !== undefined && meter.prefix === undefined && meter.unit === undefined
+    ? `${shown}/${meter.max}`
+    : shown;
+}
+
+/** The arcade HUD's right-hand label: where you are in the game. */
+function hudStage(game: Game, state: GameState | null): string {
+  if (!state) return "Press start";
+  if (state.ending) {
+    const m = game.meters.find((x) => !x.hidden);
+    return m ? `${m.label} ${formatMeter(m, state.meters[m.id] ?? 0, true)}` : "Finish";
+  }
+  return currentScene(game, state)?.stage ?? `Step ${state.history.length + 1}`;
+}
+
+function Hud({ game, state }: { game: Game; state: GameState | null }) {
+  return (
+    <div className="game-hud">
+      <h3 className="game-title">{game.title}</h3>
+      <span className="game-hud-stage">{hudStage(game, state)}</span>
+    </div>
+  );
+}
+
 /** Data-driven decision game: renders whatever scene the engine says is current. */
-export function DecisionGame({ game }: { game: Game }) {
+export function DecisionGame({ game, onComplete }: { game: Game; onComplete?: (endingId: string) => void }) {
   const [state, setState] = useState<GameState | null>(null);
   const [ticked, setTicked] = useState<string[]>([]);
   const [number, setNumber] = useState("");
@@ -66,6 +94,11 @@ export function DecisionGame({ game }: { game: Game }) {
     setNumber("");
   }, [started, state?.scene, state?.ending]);
 
+  // Reaching any ending clears the checkpoint (the caller pays coins once).
+  useEffect(() => {
+    if (state?.ending) onComplete?.(state.ending);
+  }, [state?.ending]);
+
   const run = (fn: (s: GameState) => GameState) => setState((s) => (s ? fn(s) : s));
   const scene = state ? currentScene(game, state) : null;
   const visibleMeters = game.meters.filter((m) => !m.hidden);
@@ -73,7 +106,7 @@ export function DecisionGame({ game }: { game: Game }) {
   if (!state) {
     return (
       <section className="game" aria-label={game.title}>
-        <h3 className="game-title">{game.title}</h3>
+        <Hud game={game} state={null} />
         <Paragraphs text={game.intro} />
         <button type="button" className="game-primary" onClick={() => setState(newGame(game))}>
           {game.startLabel}
@@ -86,7 +119,7 @@ export function DecisionGame({ game }: { game: Game }) {
 
   return (
     <section className="game" aria-label={game.title}>
-      <h3 className="game-title">{game.title}</h3>
+      <Hud game={game} state={state} />
 
       {visibleMeters.length > 0 && (
         <div className="game-meters" aria-label="Your meters">
@@ -140,10 +173,13 @@ export function DecisionGame({ game }: { game: Game }) {
                 </p>
               )}
               <ul className="game-choices">
-                {availableChoices(game, state).map((c) => (
+                {availableChoices(game, state).map((c, i) => (
                   <li key={c.id}>
-                    <button type="button" onClick={() => run((s) => choose(game, s, c.id))}>
-                      {c.label}
+                    <button type="button" className="game-choice" onClick={() => run((s) => choose(game, s, c.id))}>
+                      <span className="game-key" aria-hidden="true">
+                        {KEYS[i]}
+                      </span>
+                      <span>{c.label}</span>
                     </button>
                   </li>
                 ))}
@@ -187,8 +223,12 @@ export function DecisionGame({ game }: { game: Game }) {
               <ul className="game-outcomes">
                 {evaluateOutcomes(game, state).map((r) => (
                   <li key={r.title}>
-                    <strong className="game-verdict">{r.passed ? scene.passLabel : scene.failLabel}</strong>{" "}
-                    <strong>{r.title}.</strong> {r.text}
+                    <strong className={`game-verdict ${r.passed ? "is-pass" : "is-fail"}`}>
+                      {r.passed ? scene.passLabel : scene.failLabel}
+                    </strong>
+                    <span>
+                      <strong>{r.title}.</strong> {r.text}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -271,6 +311,12 @@ export function DecisionGame({ game }: { game: Game }) {
       {ending && (
         <div className="game-ending">
           <p className="game-stage">Ending</p>
+          {visibleMeters[0] && (
+            <p className="game-big">
+              <span className="game-big-label">{visibleMeters[0].label}</span>{" "}
+              {formatMeter(visibleMeters[0], state.meters[visibleMeters[0].id] ?? 0, true)}
+            </p>
+          )}
           <h4 ref={heading} tabIndex={-1}>
             {ending.title}
           </h4>

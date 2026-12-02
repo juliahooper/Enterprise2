@@ -3,13 +3,17 @@
 import { useId, useState, type ReactNode } from "react";
 
 /*
- * Small black-and-white chart kit for the simulators. Series are told apart
+ * Small chart kit for the simulators. Series are told apart
  * by shade, line style and direct labels (never colour alone); every chart
  * has a hover read-out and a table view.
  */
 
-const INK = ["#111111", "#666666", "#999999", "#cccccc"];
-const TEXT_ON = ["#ffffff", "#ffffff", "#000000", "#000000"];
+/** Arcade-screen palette: all light enough for black text and to read on the dark screen. */
+const PALETTE = ["#3DF5A0", "#FFD23F", "#FF4FB0", "#5FB6FF", "#C08BFF", "#FF8A5C"];
+const ink = (i: number) => PALETTE[i % PALETTE.length] as string;
+const TEXT_ON = "#000000";
+const GRID = "#3A2E80";
+const RULE = "#E9E3FF";
 
 /* ---------------- Inputs ---------------- */
 
@@ -120,7 +124,7 @@ export function StackedBars({
       <ul className="sim-legend" aria-hidden="true">
         {labels.map((l, i) => (
           <li key={l}>
-            <span className="sim-swatch" style={{ background: INK[i] }} /> {l}
+            <span className="sim-swatch" style={{ background: ink(i) }} /> {l}
           </li>
         ))}
       </ul>
@@ -139,7 +143,7 @@ export function StackedBars({
                     <span
                       key={p.label}
                       className={`sim-seg${p.hatched ? " is-hatched" : ""}${hover === key ? " is-hover" : ""}`}
-                      style={{ flexGrow: share, backgroundColor: INK[i], color: TEXT_ON[i] }}
+                      style={{ flexGrow: share, backgroundColor: ink(i), color: TEXT_ON }}
                       title={`${p.label}: ${format(p.value)}`}
                       onMouseEnter={() => setHover(key)}
                       onMouseLeave={() => setHover(null)}
@@ -252,7 +256,7 @@ export function LineChart({
           {series.map((s, i) => (
             <li key={s.label}>
               <svg width="24" height="10" aria-hidden="true">
-                <line x1="0" y1="5" x2="24" y2="5" stroke={INK[i]} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} />
+                <line x1="0" y1="5" x2="24" y2="5" stroke={ink(i)} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} />
               </svg>{" "}
               {s.label}
             </li>
@@ -262,7 +266,7 @@ export function LineChart({
       <svg viewBox={`0 0 ${W} ${height}`} className="sim-svg" role="img" aria-label={`${title}. ${readout}`}>
         {yTicks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={sy(t)} y2={sy(t)} stroke={t === 0 ? "#000" : "#e3e3e3"} strokeWidth="1" />
+            <line x1={PAD.left} x2={W - PAD.right} y1={sy(t)} y2={sy(t)} stroke={t === 0 ? RULE : GRID} strokeWidth="1" />
             <text x={PAD.left - 8} y={sy(t) + 4} textAnchor="end" className="sim-axis">
               {formatY(t)}
             </text>
@@ -279,7 +283,7 @@ export function LineChart({
 
         {markers.map((m) => (
           <g key={m.label}>
-            <line x1={sx(m.x)} x2={sx(m.x)} y1={PAD.top - 6} y2={PAD.top + ih} stroke="#000" strokeWidth="1" />
+            <line x1={sx(m.x)} x2={sx(m.x)} y1={PAD.top - 6} y2={PAD.top + ih} stroke={RULE} strokeWidth="1" />
             <text x={sx(m.x) + 4} y={PAD.top - 8} className="sim-axis sim-marker-label">
               {m.label}
             </text>
@@ -291,7 +295,7 @@ export function LineChart({
           const last = s.values[s.values.length - 1];
           return (
             <g key={s.label}>
-              <path d={d} fill="none" stroke={INK[i]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? "6 5" : undefined} />
+              <path d={d} fill="none" stroke={ink(i)} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" strokeDasharray={s.dashed ? "6 5" : undefined} />
               {last && (
                 <text x={sx(last.x) + 6} y={sy(last.y) + 4} className="sim-axis sim-end-label">
                   {s.label}
@@ -303,10 +307,10 @@ export function LineChart({
 
         {hoverX !== null && (
           <g pointerEvents="none">
-            <line x1={sx(hoverX)} x2={sx(hoverX)} y1={PAD.top} y2={PAD.top + ih} stroke="#000" strokeWidth="1" />
+            <line x1={sx(hoverX)} x2={sx(hoverX)} y1={PAD.top} y2={PAD.top + ih} stroke={RULE} strokeWidth="1" />
             {series.map((s, i) => {
               const v = s.values.find((p) => p.x === hoverX);
-              return v ? <circle key={s.label} cx={sx(v.x)} cy={sy(v.y)} r="4.5" fill={INK[i]} stroke="#fff" strokeWidth="2" /> : null;
+              return v ? <circle key={s.label} cx={sx(v.x)} cy={sy(v.y)} r="4.5" fill={ink(i)} stroke="#06041A" strokeWidth="2" /> : null;
             })}
           </g>
         )}

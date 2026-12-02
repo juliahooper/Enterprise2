@@ -22,7 +22,8 @@ const DEFAULTS = {
 
 const RATES = Array.from({ length: 51 }, (_, i) => 0.1 + i * 0.01);
 
-export default function RunwayDilutionSim() {
+export default function RunwayDilutionSim({ onComplete }: { onComplete?: () => void }) {
+  const [locked, setLocked] = useState(false);
   const [v, setV] = useState(DEFAULTS);
   const set = (key: keyof typeof DEFAULTS) => (n: number) => setV((s) => ({ ...s, [key]: n }));
 
@@ -164,9 +165,24 @@ export default function RunwayDilutionSim() {
         markers={[{ x: Math.round(r * 100) / 100, label: `Your r: ${money(ev)}` }]}
       />
 
-      <button type="button" onClick={() => setV(DEFAULTS)}>
-        Reset to the exercise numbers
-      </button>
+      <div className="sim-actions">
+        <button
+          type="button"
+          className="game-primary"
+          onClick={() => {
+            setLocked(true);
+            onComplete?.();
+          }}
+        >
+          Lock in my plan
+        </button>
+        <button type="button" className="game-secondary" onClick={() => setV(DEFAULTS)}>
+          Reset to the exercise numbers
+        </button>
+      </div>
+      <p className="game-feedback-line" aria-live="polite">
+        {locked ? `Plan locked in: ${run.defaultAlive ? "Default Alive" : "Default Dead"}. Change the sliders and lock in again to compare.` : ""}
+      </p>
     </div>
   );
 }

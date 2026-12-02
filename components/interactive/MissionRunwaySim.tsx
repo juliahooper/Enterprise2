@@ -16,7 +16,7 @@ import { SliderField, StackedBars } from "./charts";
 
 const eur = (n: number) => money(n, "€");
 
-export default function MissionRunwaySim() {
+export default function MissionRunwaySim({ onComplete }: { onComplete?: () => void }) {
   const [budget, setBudget] = useState<Budget>(START);
   const [event, setEvent] = useState<ScenarioEvent | null>(null);
   const [response, setResponse] = useState<string | null>(null);
@@ -147,7 +147,10 @@ export default function MissionRunwaySim() {
           </ul>
           {response && <p className="game-feedback">{event.responses.find((x) => x.id === response)?.feedback}</p>}
           {response && !finished && (
-            <button type="button" className="game-primary" onClick={() => setFinished(true)}>
+            <button type="button" className="game-primary" onClick={() => {
+                setFinished(true);
+                onComplete?.();
+              }}>
               See the outcome
             </button>
           )}
