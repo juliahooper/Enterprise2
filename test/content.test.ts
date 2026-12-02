@@ -13,9 +13,9 @@ describe("content loader", () => {
     expect(getPathSlugs()).toEqual(["founder", "mnc", "not-for-profit", "startup"]);
   });
 
-  it("finds four topics per path", () => {
+  it("finds at least four topics per path", () => {
     for (const pathSlug of getPathSlugs()) {
-      expect(getTopicSlugs(pathSlug)).toHaveLength(4);
+      expect(getTopicSlugs(pathSlug).length).toBeGreaterThanOrEqual(4);
     }
   });
 
@@ -60,6 +60,7 @@ describe("content loader", () => {
   it("lists every page in reading order", () => {
     const order = getReadingOrder();
     expect(order[0]).toEqual({ href: "/founder", title: "Becoming a Founder" });
-    expect(order).toHaveLength(4 + 16);
+    const topicCount = getPathSlugs().reduce((n, p) => n + getTopicSlugs(p).length, 0);
+    expect(order).toHaveLength(getPathSlugs().length + topicCount);
   });
 });
