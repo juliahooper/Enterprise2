@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "pixel": "node scripts/pixel/build-pixel.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

@@ -73,7 +73,7 @@ export default function LandingPage() {
           {/* The scene is one image; its text description covers all four islands. */}
           <img
             className="crt-scene pixelated"
-            src="/pixel/landing-scene.svg"
+            src="/pixel/landing-scene.png"
             width={1280}
             height={940}
             alt={COPY.landingSceneAlt}
