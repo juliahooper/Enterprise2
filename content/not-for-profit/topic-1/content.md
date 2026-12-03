@@ -15,7 +15,7 @@ When developing software for a not-for-profit, research or healthcare organisati
 
 Imagine a hospital application that shows staff the information they need within seconds. That sounds like an improvement. Now imagine the same information is visible to an unauthorised visitor, or a record is out of date when a clinician needs it. The system can be useful and still cause harm.
 
-The **ACM Code of Ethics** asks computing professionals to contribute to society, avoid harm, be fair and respect privacy [1]. For software engineers working on services that people depend on, ethics cannot be a final checkbox before release. It needs to shape requirements, architecture, interface design, testing and day-to-day decisions.
+The **ACM Code of Ethics** asks computing professionals to contribute to society, avoid harm, be fair and respect privacy (Association for Computing Machinery 2018). For software engineers working on services that people depend on, ethics cannot be a final checkbox before release. It needs to shape requirements, architecture, interface design, testing and day-to-day decisions.
 
 **By the end of this section, you should be able to** identify ethical risks in mission-driven software, explain competing responsibilities and justify practical safeguards using real engineering scenarios.
 
@@ -23,13 +23,13 @@ The **ACM Code of Ethics** asks computing professionals to contribute to society
 
 ### 1. Privacy, confidentiality and the need to know
 
-Patient information can include medical conditions, dietary requirements and mobility needs. Some details are essential for safe care, but not everyone needs access to everything. **Data minimisation** means limiting personal data to what is necessary for a defined purpose, while **privacy by design and by default** means considering those limits from the start [2]. The Irish Data Protection Commission also advises that staff access should reflect the data they need to perform their duties [3].
+Patient information can include medical conditions, dietary requirements and mobility needs. Some details are essential for safe care, but not everyone needs access to everything. **Data minimisation** means limiting personal data to what is necessary for a defined purpose, while **privacy by design and by default** means considering those limits from the start (Data Protection Commission n.d.a). The Irish Data Protection Commission also advises that staff access should reflect the data they need to perform their duties (Data Protection Commission n.d.b).
 
 For developers, that can influence role permissions, what is visible on a shared screen, session timeouts, audit logs and how much information an interface reveals by default. Importantly, these decisions should be made with the hospital's authorised clinical and information-governance teams—not by developers guessing what each job title should see. Privacy also does not mean blocking information that a professional legitimately needs to provide safe care.
 
 ### 2. Safety, accuracy and availability
 
-We usually think about data security as keeping information secret. In healthcare, **integrity** and **availability** matter too. An allergy recorded incorrectly, an outdated assessment or an unavailable system could affect care even without a conventional data breach. The GDPR includes accuracy and security among its core data-protection principles [4].
+We usually think about data security as keeping information secret. In healthcare, **integrity** and **availability** matter too. An allergy recorded incorrectly, an outdated assessment or an unavailable system could affect care even without a conventional data breach. The GDPR includes accuracy and security among its core data-protection principles (European Parliament and Council of the European Union 2016).
 
 Engineering responses might include clear record timestamps, validation, traceable changes, sensible recovery procedures and a way to flag conflicting information for review. These are examples of safeguards to consider, not a claim that every healthcare application requires the same architecture. The central question is whether staff can rely on the right information at the right time.
 
@@ -37,7 +37,7 @@ Engineering responses might include clear record timestamps, validation, traceab
 
 A system can be secure and efficient yet still fail people who struggle to use it. Consider a digital pre-assessment form with confusing instructions, controls that cannot be used with a keyboard, or a process that assumes every patient is confident using technology. The result could be that some users complete it easily while others need additional help or are excluded.
 
-Accessibility is therefore an ethical concern as well as a design concern. The W3C's **Web Content Accessibility Guidelines (WCAG) 2.2** provide practical guidance for making web content more accessible [5]. In mission-driven projects, involving the people who will actually use the service can reveal problems that a technically successful test may miss. Keeping an appropriate assisted or alternative route available may also matter, depending on the service.
+Accessibility is therefore an ethical concern as well as a design concern. The W3C's **Web Content Accessibility Guidelines (WCAG) 2.2** provide practical guidance for making web content more accessible (World Wide Web Consortium 2023). In mission-driven projects, involving the people who will actually use the service can reveal problems that a technically successful test may miss. Keeping an appropriate assisted or alternative route available may also matter, depending on the service.
 
 ### 4. Ethical trade-offs: what should guide a decision?
 
@@ -50,7 +50,7 @@ A third perspective is **care**: pay particular attention to people who may be v
 
 ### 5. Accountability is part of the engineer's job
 
-A developer might not have the final say over clinical policy or hosting arrangements, but that does not remove professional responsibility. If a requirement creates a foreseeable risk, the engineer should raise it, explain the trade-off, seek appropriate clinical and security input, and document the decision. The ACM Code places professional responsibility on computing practitioners even when decisions are difficult [1].
+A developer might not have the final say over clinical policy or hosting arrangements, but that does not remove professional responsibility. If a requirement creates a foreseeable risk, the engineer should raise it, explain the trade-off, seek appropriate clinical and security input, and document the decision. The ACM Code places professional responsibility on computing practitioners even when decisions are difficult (Association for Computing Machinery 2018).
 
 A useful habit is to ask: **Who benefits? Who could be harmed? What do we still not know? Who has the authority and expertise to approve the risk?** These questions are especially important when tight budgets, urgent deadlines or pressure to innovate make a shortcut tempting.
 
@@ -74,7 +74,7 @@ Another project was **GyneConnect**, a digital pre-assessment form application f
 
 Listening to staff was important: it revealed real problems that would not be obvious from a list of technical requirements alone. But turning a paper workflow into a digital one also changes the risks. If a form is edited, who can see the new version? How can staff tell whether an approval is complete? What should happen if two people update information at different times? Poorly handled answers could leave staff relying on incomplete or outdated details.
 
-Both internship projects also involved caution around cloud hosting and protecting patient information. This concern was understandable in the context of the **May 2021 HSE ransomware attack**, which disrupted health services and was later examined in an independent review [6]. Offline applications and private on-premises hosting were important options in discussions around these projects.
+Both internship projects also involved caution around cloud hosting and protecting patient information. This concern was understandable in the context of the **May 2021 HSE ransomware attack**, which disrupted health services and was later examined in an independent review (Health Service Executive 2021). Offline applications and private on-premises hosting were important options in discussions around these projects.
 
 However, **cloud is not automatically unsafe, and offline or on-premises systems are not automatically safe**. Cloud services still require careful assessment of access, provider responsibilities and continuity. On-premises systems require maintenance, patching and recovery arrangements. Offline-first workflows can keep parts of a service usable when connectivity fails, but may introduce risks from local storage and conflicting updates.
 
@@ -131,16 +131,16 @@ Before a team commits to a feature or architecture, ask:
 
 **The key takeaway:** Building software that makes someone's job easier is valuable. Building software that people can trust—and that stays safe when real-world conditions are messy—is just as important.
 
-### References (IEEE)
+### References
 
-[1] Association for Computing Machinery, “ACM Code of Ethics and Professional Conduct,” 2018. [Online]. Available: https://www.acm.org/code-of-ethics. [Accessed: Nov. 26, 2026].
+Association for Computing Machinery (2018) *ACM code of ethics and professional conduct*, available: https://www.acm.org/code-of-ethics [accessed 26 Nov 2026].
 
-[2] Data Protection Commission, “Data Protection by Design and by Default.” [Online]. Available: https://www.dataprotection.ie/en/organisations/know-your-obligations/data-protection-design-and-default. [Accessed: Nov. 26, 2026].
+Data Protection Commission (n.d.a) *Data protection by design and by default*, available: https://www.dataprotection.ie/en/organisations/know-your-obligations/data-protection-design-and-default [accessed 26 Nov 2026].
 
-[3] Data Protection Commission, “Data Security Guidance.” [Online]. Available: https://www.dataprotection.ie/en/organisations/know-your-obligations/data-security-guidance. [Accessed: Nov. 26, 2026].
+Data Protection Commission (n.d.b) *Data security guidance*, available: https://www.dataprotection.ie/en/organisations/know-your-obligations/data-security-guidance [accessed 26 Nov 2026].
 
-[4] European Parliament and Council of the European Union, “Regulation (EU) 2016/679 (General Data Protection Regulation),” *Official Journal of the European Union*, vol. L119, pp. 1–88, 2016. [Online]. Available: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng. [Accessed: Nov. 26, 2026].
+European Parliament and Council of the European Union (2016) ‘Regulation (EU) 2016/679 (General Data Protection Regulation)’, *Official Journal of the European Union*, L119, 1–88, available: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng [accessed 26 Nov 2026].
 
-[5] World Wide Web Consortium, “Web Content Accessibility Guidelines (WCAG) 2.2,” W3C Recommendation, Oct. 5, 2023. [Online]. Available: https://www.w3.org/TR/WCAG22/. [Accessed: Nov. 26, 2026].
+Health Service Executive (2021) *Conti cyber attack on the HSE – independent post incident review*, available: https://about.hse.ie/publications/conti-cyber-attack-on-the-hse-independent-post-incident-review/ [accessed 26 Nov 2026].
 
-[6] Health Service Executive, *Conti cyber attack on the HSE – Independent post incident review*, Dec. 2021. [Online]. Available: https://about.hse.ie/publications/conti-cyber-attack-on-the-hse-independent-post-incident-review/. [Accessed: Nov. 26, 2026].
+World Wide Web Consortium (2023) *Web content accessibility guidelines (WCAG) 2.2*, W3C Recommendation, 05 Oct, available: https://www.w3.org/TR/WCAG22/ [accessed 26 Nov 2026].
