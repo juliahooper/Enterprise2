@@ -3,7 +3,7 @@ title: "Ethics"
 path: not-for-profit
 topic_order: 1
 author: "Waleed"
-status: draft
+status: final
 ai_use: "Paraphrasing"
 ---
 
