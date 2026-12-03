@@ -59,7 +59,7 @@ describe("content loader", () => {
 
   it("lists every page in reading order", () => {
     const order = getReadingOrder();
-    expect(order[0]).toEqual({ href: "/founder", title: "Becoming a Founder" });
+    expect(order[0]).toEqual({ href: "/founder", title: "Becoming a founder" });
     const topicCount = getPathSlugs().reduce((n, p) => n + getTopicSlugs(p).length, 0);
     expect(order).toHaveLength(getPathSlugs().length + topicCount);
   });

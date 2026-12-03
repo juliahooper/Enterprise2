@@ -1,0 +1,68 @@
+# Text used on every page (header, footer) and on the smaller pages.
+#
+# Edit the words here: no code needed. Layout and styling live in app/ and components/.
+# Words in {curly brackets} are filled in by the site: keep them as they are.
+# If a line contains a colon followed by a space, wrap the whole line in "double quotes".
+
+site_name: ISE Grand Prix
+# Shown by search engines and link previews.
+description: >-
+  You've finished ISE: which path do you take? Explore four careers (becoming a founder,
+  joining a startup, joining an MNC, or joining a not-for-profit or research group) and the
+  business issues that shape them.
+skip_link: Skip to content
+coins: Coins
+
+header:
+  home: All paths
+  build_kart: Build your kart
+
+footer:
+  text: Enterprise II project, ISE
+  about_link: Sources and AI use
+
+not_found:
+  page_title: Page not found
+  title: This page doesn't exist.
+  back: Back to all paths
+
+garage:
+  title: Build your kart
+  lead: >-
+    Pick it once. Your kart waits on the cliff on the home page, drives to whichever path
+    you choose, and sits at the start of every topic.
+  note: Saved in this browser only. No account and no personal data, so the name can be anything.
+  save: Save and back to all paths
+  randomise: Randomise
+  loading: Opening the garage…
+  # The name on the number plate until you type one.
+  default_name: Racer
+  rear_view: Rear view
+  side_view: Side view
+  name: Racer name
+  number: Number
+  number_value: Number {n}
+  lower: Lower number
+  raise: Raise number
+  body_colour: Body colour
+  trim: Trim and spoiler
+  helmet: Helmet
+  body_style: Body style
+  wheels: Wheels
+
+about:
+  title: Sources and AI use
+  description: Every source behind the four paths, and how each page declares its use of AI.
+  intro: >-
+    Every number on a path page links to a source on that page. This page collects them all,
+    path by path, followed by each page's own declaration of how generative AI was used to
+    write it. Sources for a topic are listed at the end of that topic.
+  heading: "Path {number}: {path} · {city}"
+  sources: Sources
+  no_sources: No sources for this path yet.
+  ai_use: AI use
+  path_page: Path page ({path})
+  world_data: Path page details (world.yaml)
+  drafted_by: Drafted by {who}; the path lead reviews and edits it.
+  not_written: Not written yet.
+  none_declared: None declared.

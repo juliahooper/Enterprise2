@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { KartSprite } from "./KartSprite";
+import { LocationPin } from "./LocationPin";
 
 export interface ChipWorld {
   slug: string;
@@ -23,6 +24,19 @@ const DRIVE_MS = 650;
 
 /** Where the kart waits on the cliff (scene units, bottom centre of the sprite). */
 export const CLIFF: [number, number] = [650, 912];
+
+/** The path's name, then a map pin and its city. */
+function ChipText({ w }: { w: ChipWorld }) {
+  return (
+    <>
+      <span className="chip-label">{w.label}</span>
+      <span className="chip-city">
+        <LocationPin />
+        {w.city}
+      </span>
+    </>
+  );
+}
 
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -71,11 +85,10 @@ export function WorldChips({ worlds }: { worlds: ChipWorld[] }) {
               href={`/${w.slug}`}
               className="chip"
               onClick={(e) => drive(e, w)}
-              aria-label={`${w.city}: ${w.label}`}
+              aria-label={`${w.label}, ${w.city}`}
               style={{ "--chip-accent": w.accent } as CSSProperties}
             >
-              <span className="chip-city">{w.city}</span>
-              <span className="chip-label">{w.label}</span>
+              <ChipText w={w} />
             </a>
           </li>
         ))}
@@ -92,8 +105,7 @@ export function MobileChips({ worlds }: { worlds: ChipWorld[] }) {
         <li key={w.slug}>
           <a href={`/${w.slug}`} className="mchip" style={{ "--chip-accent": w.accent } as CSSProperties}>
             <img className="pixelated" src={w.icon} width={40} height={40} alt="" />
-            <span className="chip-city">{w.city}</span>
-            <span className="chip-label">{w.label}</span>
+            <ChipText w={w} />
           </a>
         </li>
       ))}

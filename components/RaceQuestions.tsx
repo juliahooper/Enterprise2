@@ -1,8 +1,9 @@
 "use client";
 
 import { useId, useState } from "react";
-import { COPY } from "@/lib/copy";
+import { fill } from "@/lib/fill";
 import { isWorldComplete, setAnswer, updateProgress, useProgress } from "@/lib/progress";
+import { useSiteText } from "./SiteText";
 
 export interface QuestionSet {
   before: string;
@@ -47,20 +48,21 @@ function AnswerList({ path, kind, set, label }: { path: string; kind: "pre" | "r
   );
 }
 
-/** "Before you race": the home page's pre-reading questions, each with a quick-answer box. */
+/** "Before you read": the home page's pre-reading questions, each with a quick-answer box. */
 export function PreRace({ path, set }: { path: string; set: QuestionSet }) {
+  const t = useSiteText().pathPage.before_you_read;
   if (set.items.length === 0) return <Html html={set.before + set.after} className="prose measure" />;
   return (
     <>
       <Html html={set.before} className="prose measure" />
-      <p className="note">{COPY.preRaceLead}</p>
-      <AnswerList path={path} kind="pre" set={set} label={COPY.yourQuickAnswer} />
+      <p className="note">{t.note}</p>
+      <AnswerList path={path} kind="pre" set={set} label={t.answer_label} />
       <Html html={set.after} className="prose measure" />
     </>
   );
 }
 
-/** "Finish line": reflection questions, unlocked by clearing every checkpoint in the world. */
+/** "Finish line": reflection questions, unlocked by completing every topic on the path. */
 export function FinishLine({
   path,
   topics,
@@ -73,14 +75,16 @@ export function FinishLine({
   preQuestions: string[];
 }) {
   const progress = useProgress();
+  const t = useSiteText().pathPage.finish_line;
   const [shown, setShown] = useState(false);
   const unlocked = isWorldComplete(progress, path, topics);
   const open = unlocked || shown;
   const pre = progress.pre[path] ?? {};
   const preAnswered = preQuestions.map((q, i) => ({ q, a: pre[String(i)]?.trim() ?? "" })).filter((x) => x.a);
+  const done = topics.filter((topic) => progress.cleared[`${path}/${topic}`]).length;
 
   if (reflection.items.length === 0 && !reflection.before) {
-    return <p className="muted">{COPY.finishEmpty}</p>;
+    return <p className="muted">{t.empty}</p>;
   }
 
   return (
@@ -97,12 +101,10 @@ export function FinishLine({
             <rect x="4" y="9" width="2" height="2" fill="#0B0820" />
           </svg>
           <div>
-            <p>{COPY.finishLocked}</p>
-            <p className="locked-progress">
-              {topics.filter((t) => progress.cleared[`${path}/${t}`]).length} of {topics.length} checkpoints cleared.
-            </p>
+            <p>{fill(t.locked, { count: topics.length })}</p>
+            <p className="locked-progress">{fill(t.progress, { done, total: topics.length })}</p>
             <button type="button" className="link-button" aria-expanded={shown} onClick={() => setShown((s) => !s)}>
-              {shown ? "Hide the questions" : COPY.showAnyway}
+              {shown ? t.hide : t.show}
             </button>
           </div>
         </div>
@@ -111,12 +113,12 @@ export function FinishLine({
         <div className="finish">
           <div className="finish-questions">
             <Html html={reflection.before} className="prose measure" />
-            {reflection.items.length > 0 && <AnswerList path={path} kind="reflect" set={reflection} label={COPY.yourAnswer} />}
+            {reflection.items.length > 0 && <AnswerList path={path} kind="reflect" set={reflection} label={t.answer_label} />}
             <Html html={reflection.after} className="prose measure" />
           </div>
           {preAnswered.length > 0 && (
-            <aside className="pbx pbx-deep finish-pre" aria-label={COPY.yourPreRace}>
-              <h3 className="small-title">{COPY.yourPreRace}</h3>
+            <aside className="pbx pbx-deep finish-pre" aria-label={t.your_answers}>
+              <h3 className="small-title">{t.your_answers}</h3>
               <dl>
                 {preAnswered.map(({ q, a }, i) => (
                   <div key={i}>

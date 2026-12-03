@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { COPY } from "@/lib/copy";
+import { getSiteText } from "@/lib/siteText";
 
 export function SiteFooter() {
+  const { footer } = getSiteText().shared;
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">
-        <p>{COPY.footer}</p>
+        <p>{footer.text}</p>
         <p>
-          <Link href="/about">{COPY.aboutLink}</Link>
+          <Link href="/about">{footer.about_link}</Link>
         </p>
       </div>
     </footer>

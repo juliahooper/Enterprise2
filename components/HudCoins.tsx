@@ -1,10 +1,12 @@
 "use client";
 
 import { useProgress } from "@/lib/progress";
+import { useSiteText } from "./SiteText";
 
 /** "Coins 045" in the header, read from this browser's progress. */
 export function HudCoins({ className }: { className?: string }) {
   const { coins } = useProgress();
+  const label = useSiteText().shared.coins;
   return (
     <span className={["hud-coins", className ?? ""].filter(Boolean).join(" ")}>
       <svg className="hud-coin" viewBox="0 0 8 8" width="16" height="16" shapeRendering="crispEdges" aria-hidden="true">
@@ -16,7 +18,7 @@ export function HudCoins({ className }: { className?: string }) {
         <rect x="3" y="2" width="1" height="4" fill="#FFF2B0" />
       </svg>
       <span>
-        Coins <span className="hud-coins-n">{String(Math.min(coins, 999)).padStart(3, "0")}</span>
+        {label} <span className="hud-coins-n">{String(Math.min(coins, 999)).padStart(3, "0")}</span>
       </span>
     </span>
   );

@@ -1,19 +1,21 @@
-# World data for the path home page. Drafted by Claude from the sources listed;
+# Text and data for this path's page (/<path>). Drafted by Claude from the sources listed;
 # path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
 world:
   number: 1
   city: San Francisco
-  path_label: Founder
+  path_label: Becoming a founder
   tagline: Start your own company.
   accent: '#FF8A5C'
   banner: /pixel/banners/san-francisco.svg
+  banner_alt: 'Pixel art of San Francisco at golden sunset: the Golden Gate Bridge, the skyline and the
+    Transamerica Pyramid, and a small startup office with an orange stripe.'
   weather: sunset
 what:
 - Founding means starting a company from nothing. You pick the problem, build the first version, find
   the first customers, and decide whether to raise money to keep going. You own a big slice of something
   that is worth nothing yet.
-- It is the highest-risk road. Around one in five new businesses closes within its first year [1]. It
-  is also the road with the most say over what gets built, and who you build it with.
+- It is the highest-risk path. Around one in five new businesses closes within its first year [1]. It
+  is also the path with the most say over what gets built, and who you build it with.
 facts:
 - big: 1 in 5
   text: new US businesses close in year one [1]
@@ -49,7 +51,6 @@ checkpoint_icons:
   topic: finance-valuation
 - icon: scales
   title: Corruption and governance
-  game: Mini-game TBC
   topic: corruption-and-governance
 fit_check:
   basis: Each one maps to a trait research links with founders [4] [5].
@@ -104,16 +105,16 @@ fit_check:
       points: 0
   results:
   - min: 70
-    title: Pole position
+    title: Strong match
     text: 'You answered like many founders do: curious, organised, calm under pressure and happy to have
       hard conversations.'
   - min: 40
-    title: In the pack
+    title: Partial match
     text: 'Some founder traits, some not. Plenty of founders start as early employees first: try the Dublin
-      world too.'
+      path too.'
   - min: 0
-    title: Pit crew for now
-    text: The founder road may not suit you right now. The Zurich and Geneva worlds might fit better.
+    title: Not your best match right now
+    text: Becoming a founder may not suit you right now. The Zurich and Geneva paths might fit better.
 sources:
 - 'US Bureau of Labor Statistics, The Economics Daily (2024): 34.7% of establishments born in 2013 were
   still operating in 2023; the biggest drop is in year one. bls.gov/opub/ted/2024'

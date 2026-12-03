@@ -1,12 +1,14 @@
-# World data for the path home page. Drafted by Claude from the sources listed;
+# Text and data for this path's page (/<path>). Drafted by Claude from the sources listed;
 # path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
 world:
   number: 2
   city: Dublin
-  path_label: Startup
+  path_label: Joining a startup
   tagline: Join a small team early.
   accent: '#3DF5A0'
   banner: /pixel/banners/dublin.svg
+  banner_alt: 'Pixel art of Dublin in the evening drizzle: the Samuel Beckett harp bridge over the Liffey,
+    the brick CHQ warehouse, the tilted Convention Centre and the red-and-white Poolbeg chimneys.'
   weather: rain
 what:
 - 'Joining a startup means being one of the first ten or twenty people at a young company. You won''t
@@ -45,11 +47,9 @@ checkpoint_icons:
   topic: data-protection
 - icon: tbc
   title: Topic 3 (TBC)
-  game: Mini-game TBC
   topic: topic-3
 - icon: tbc
   title: Topic 4 (TBC)
-  game: Mini-game TBC
   topic: topic-4
 fit_check:
   basis: They are based on the preferences that separate joiners from founders and from people who prefer
@@ -105,16 +105,16 @@ fit_check:
       points: 0
   results:
   - min: 70
-    title: Pole position
+    title: Strong match
     text: 'You answered like a classic joiner: comfortable with risk and mess, and happy to build alongside
       a founder rather than be one.'
   - min: 40
-    title: In the pack
+    title: Partial match
     text: Some startup instincts, some pull towards structure. A scale-up of 100 to 300 people might be
       your sweet spot.
   - min: 0
-    title: Pit crew for now
-    text: Early startups may feel too chaotic right now. Try the Zurich world.
+    title: Not your best match right now
+    text: Early startups may feel too chaotic right now. Try the Zurich path.
 sources:
 - Roach & Sauermann (2015), Founder or joiner? The role of preferences and context in shaping different
   entrepreneurial interests, Management Science 61(9), 2160–2184.

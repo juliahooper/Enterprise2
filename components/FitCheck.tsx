@@ -1,31 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fill, midSentence } from "@/lib/fill";
 import { pickResult, scoreFit, type FitQuestion, type FitResult } from "@/lib/fitCheck";
 import { setFit, updateProgress, useProgress } from "@/lib/progress";
+import { useSiteText } from "./SiteText";
 
 const KEYS = "ABCDEFGHIJ";
 
 type Stage = { kind: "start" } | { kind: "q"; i: number } | { kind: "done" };
 
 /**
- * One-question-at-a-time self check for a world. Focus moves to each new heading and
+ * One-question-at-a-time quiz for a path. Focus moves to each new heading and
  * progress is announced politely; the result is given in words as well as a bar.
  */
 export function FitCheck({
   path,
-  road,
+  pathName,
   basisHtml,
   questions,
   results,
 }: {
   path: string;
-  /** "founder", "startup", "multinational", "mission" */
-  road: string;
+  /** The path's name, e.g. "Becoming a founder". */
+  pathName: string;
   basisHtml: string;
   questions: FitQuestion[];
   results: FitResult[];
 }) {
+  const t = useSiteText().pathPage.quiz;
   const [stage, setStage] = useState<Stage>({ kind: "start" });
   const [answers, setAnswers] = useState<Array<number | undefined>>([]);
   const [announce, setAnnounce] = useState("");
@@ -42,7 +45,7 @@ export function FitCheck({
   const go = (next: Stage) => {
     moved.current = true;
     setStage(next);
-    if (next.kind === "q") setAnnounce(`Question ${next.i + 1} of ${questions.length}`);
+    if (next.kind === "q") setAnnounce(fill(t.progress, { n: next.i + 1, total: questions.length }));
     if (next.kind === "start") setAnnounce("");
   };
 
@@ -55,7 +58,7 @@ export function FitCheck({
     } else {
       const score = scoreFit(questions, next);
       updateProgress((p) => setFit(p, path, score));
-      setAnnounce(`Your result: ${score}%`);
+      setAnnounce(fill(t.score_label, { score }));
       moved.current = true;
       setStage({ kind: "done" });
     }
@@ -72,15 +75,15 @@ export function FitCheck({
 
       {stage.kind === "start" && (
         <>
-          <p className="eyebrow accent">Fit check</p>
+          <p className="eyebrow accent">{t.title}</p>
           <h3 className="fit-title" ref={heading} tabIndex={-1}>
-            Is the {road} road for you?
+            {fill(t.heading, { path: midSentence(pathName) })}
           </h3>
           <p>
-            Six quick questions, one at a time. <span dangerouslySetInnerHTML={{ __html: basisHtml }} />
+            {fill(t.intro, { count: questions.length })} <span dangerouslySetInnerHTML={{ __html: basisHtml }} />
           </p>
-          <p className="note">About one minute. A fun self-check, not a validated test.</p>
-          {lastScore !== undefined && <p className="note">Your last score here: {lastScore}%.</p>}
+          <p className="note">{t.note}</p>
+          {lastScore !== undefined && <p className="note">{fill(t.last_score, { score: lastScore })}</p>}
           <button
             type="button"
             className="pbtn pbtn-world"
@@ -89,7 +92,7 @@ export function FitCheck({
               go({ kind: "q", i: 0 });
             }}
           >
-            Start the quiz
+            {t.start}
           </button>
         </>
       )}
@@ -99,9 +102,7 @@ export function FitCheck({
         return (
           <>
             <div className="fit-top">
-              <p className="eyebrow accent">
-                Question {stage.i + 1} of {questions.length}
-              </p>
+              <p className="eyebrow accent">{fill(t.progress, { n: stage.i + 1, total: questions.length })}</p>
               <span className="fit-pips" aria-hidden="true">
                 {questions.map((_, k) => (
                   <span
@@ -133,7 +134,8 @@ export function FitCheck({
             </ul>
             {stage.i > 0 && (
               <button type="button" className="link-button fit-back" onClick={() => go({ kind: "q", i: stage.i - 1 })}>
-                <span aria-hidden="true">◀ </span>Back
+                <span aria-hidden="true">◀ </span>
+                {t.back}
               </button>
             )}
           </>
@@ -142,10 +144,10 @@ export function FitCheck({
 
       {stage.kind === "done" && (
         <>
-          <p className="eyebrow accent">Your result</p>
+          <p className="eyebrow accent">{t.result}</p>
           <div className="fit-result-row">
             <h3 className="fit-title" ref={heading} tabIndex={-1}>
-              {result?.title ?? "Result"}
+              {result?.title ?? t.result}
             </h3>
             <p className="fit-score">{score}%</p>
           </div>
@@ -155,7 +157,7 @@ export function FitCheck({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={score}
-            aria-label={`Fit score: ${score}%`}
+            aria-label={fill(t.score_label, { score })}
           >
             <span style={{ width: `${score}%` }} />
           </div>
@@ -168,7 +170,7 @@ export function FitCheck({
               go({ kind: "start" });
             }}
           >
-            Race again
+            {t.again}
           </button>
         </>
       )}

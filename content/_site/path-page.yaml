@@ -1,0 +1,89 @@
+# Headings and standard text shared by all four path pages
+# (/founder, /startup, /mnc, /not-for-profit).
+#
+# Edit the words here: no code needed. Layout and styling live in app/[path]/page.tsx
+# and app/globals.css.
+#
+# Each path's own words live in its folder:
+#   content/<path>/world.yaml   page title, tagline, overview, "imagine yourself", quiz questions, sources
+#   content/<path>/home.md      "before you read" questions, real-world stories, reflection questions
+#
+# Words in {curly brackets} are filled in by the site: keep them as they are.
+# If a line contains a colon followed by a space, wrap the whole line in "double quotes".
+
+# Sections in the order they appear on the page.
+# Move a line up or down to reorder. Delete a line to hide that section.
+order:
+  - before_you_read
+  - overview
+  - imagine_yourself
+  - topics
+  - quiz
+  - finish_line
+  - additional_resources
+  - sources
+
+# The small line above the page title, e.g. "Path 1 · San Francisco".
+eyebrow: Path {number} · {city}
+
+before_you_read:
+  title: Before you read
+  note: Your answers stay in this browser, and the finish line shows them back to you.
+  answer_label: Your quick answer
+  empty: Questions are coming soon.
+
+overview:
+  title: Overview
+
+imagine_yourself:
+  title: Imagine yourself
+  # Heading over the quote from someone working in this career (shown when world.yaml has one).
+  profile_title: Hear from someone on this path
+
+topics:
+  title: Choose a topic
+  lead: "{count} topics, each with an interactive activity. Work through them in any order."
+  more: More topics
+  label: Topic {n}
+  open: Start
+  completed: Completed
+  coins: "{earned} of {max} coins"
+  activity_coming_soon: Activity coming soon
+
+quiz:
+  title: Quiz
+  # {path} is the path's name from world.yaml, e.g. "becoming a founder".
+  heading: Is {path} right for you?
+  intro: "{count} quick questions, one at a time."
+  note: About one minute. A fun self-check, not a validated test.
+  last_score: "Your last score here: {score}%."
+  start: Start the quiz
+  progress: Question {n} of {total}
+  back: Back
+  result: Your result
+  score_label: "Your score: {score}%"
+  again: Take the quiz again
+
+finish_line:
+  title: Finish line
+  locked: Reflection questions unlock when you complete all {count} topics in the workbook.
+  progress: "{done} of {total} topics completed."
+  show: Show the questions anyway
+  hide: Hide the questions
+  empty: Reflection questions are coming soon.
+  answer_label: Your answer
+  your_answers: Before you read, you said
+
+additional_resources:
+  title: Additional resources
+  stories_title: Real-world stories
+  empty: Additional resources are coming soon.
+
+sources:
+  title: Sources
+  empty: Sources for this path are coming soon.
+
+credit: Path page by
+ai_use: "AI use:"
+# Shown only on the development site, on paths Claude drafted.
+draft_tag: "Draft: path lead to review"

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BANNER_ALT } from "@/lib/copy";
 import type { WorldMeta } from "@/lib/world";
 import { KartSprite } from "./KartSprite";
 
@@ -29,7 +28,7 @@ export function CityBanner({
         src={world.banner}
         width={160}
         height={48}
-        alt={BANNER_ALT[world.citySlug] ?? `Pixel art of ${world.city}.`}
+        alt={world.bannerAlt}
       />
       <div className="scanlines" aria-hidden="true" />
       <div className="banner-kart" aria-hidden="true">

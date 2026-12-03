@@ -1,0 +1,58 @@
+# Text on the home page (/).
+#
+# Edit the words here: no code needed. Layout and styling live in app/page.tsx and
+# app/globals.css, so nothing you change in this file can break the design.
+# Each path's name, city and colour come from content/<path>/world.yaml.
+#
+# Words in {curly brackets} are filled in by the site: keep them as they are.
+# If a line contains a colon followed by a space, wrap the whole line in "double quotes".
+
+# The big heading over the map. Each line starts on a new line.
+title:
+  - You've finished ISE.
+  - Which path do you take?
+
+# Read aloud by screen readers in place of the map picture.
+map_alt: >-
+  Floating islands above a sea of clouds. From a grassy cliff in the foreground, your kart
+  faces a golden road that forks into four plank bridges, one for each career path: becoming
+  a founder in San Francisco, joining a startup in Dublin, joining an MNC in Zurich, and
+  joining a not-for-profit or research group in Geneva.
+
+# The paragraph under the map.
+intro: >-
+  Choose a career path and explore the business issues that shape it. As you work through
+  this interactive workbook, you'll build a clearer picture of the industry around you and
+  grow into a more well-rounded software engineer, ready for whatever the real world throws
+  at you.
+
+# Links in the bar at the top of the page.
+nav:
+  build_kart: Build your kart
+  quiz: Take our quiz
+  sources: Sources
+
+# Buttons next to the paragraph under the map.
+buttons:
+  choose_path: Choose a path
+  build_kart: Build your kart
+  quiz: Take our quiz
+
+quiz:
+  title: Not sure where to start? Take our quiz
+  body: >-
+    Each path has a short quiz: six quick questions on how well that career suits you.
+    Take it on each path page and your scores show up here, side by side.
+  take: Take the {city} quiz
+  retake: Retake the {city} quiz
+  no_scores: No scores yet. Take the quiz on any path and your score shows up here.
+  some_scores: "{taken} of {total} quizzes taken. A fun self-check, not a validated test."
+  podium_label: Your best-matching paths
+  places: [1st, 2nd, 3rd]
+
+sources:
+  title: Sources
+  # Shown while the list below is empty.
+  empty: Sources to be filled in.
+  # One source per line, starting with "- ". A web address or DOI at the end becomes a link.
+  items: []

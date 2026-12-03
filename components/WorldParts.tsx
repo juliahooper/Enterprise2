@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { COPY } from "@/lib/copy";
 import type { Anecdote } from "@/lib/homeSections";
 import { citeHtml, isPlaceholder, placeholderPrompt, sourceHtml, type World } from "@/lib/world";
 
@@ -29,9 +28,10 @@ export function Section({
   );
 }
 
-export function WhatThisRoadIs({ world }: { world: World }) {
+/** The path's overview paragraphs and headline facts, from world.yaml (`what` and `facts`). */
+export function Overview({ world }: { world: World }) {
   return (
-    <Section id="what" title={COPY.whatThisRoadIs}>
+    <>
       <div className="measure">
         {world.what.map((p, i) => (
           <Rich key={i} as="p" html={citeHtml(p)} />
@@ -47,7 +47,7 @@ export function WhatThisRoadIs({ world }: { world: World }) {
           ))}
         </ul>
       )}
-    </Section>
+    </>
   );
 }
 
@@ -101,31 +101,25 @@ export function RacerProfile({ profile }: { profile: NonNullable<World["racer_pr
   );
 }
 
-export function GhostLaps({ anecdotes, extraHtml }: { anecdotes: Anecdote[]; extraHtml?: string }) {
+/** Real-world stories from home.md's Anecdotes section, one card each. */
+export function StoryCards({ anecdotes }: { anecdotes: Anecdote[] }) {
   return (
-    <Section id="ghosts" title="Ghost laps">
-      {anecdotes.length === 0 ? (
-        <p className="muted">{COPY.ghostLapsEmpty}</p>
-      ) : (
-        <ul className="ghosts" role="list">
-          {anecdotes.map((a, i) => (
-            <li key={i} className="pbx ghost">
-              <h3 className="ghost-title">{a.title}</h3>
-              <div className="ghost-body" dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {extraHtml && <div className="prose measure" dangerouslySetInnerHTML={{ __html: extraHtml }} />}
-    </Section>
+    <ul className="ghosts" role="list">
+      {anecdotes.map((a, i) => (
+        <li key={i} className="pbx ghost">
+          <h4 className="ghost-title">{a.title}</h4>
+          <div className="ghost-body" dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
-export function SourcesList({ sources }: { sources: string[] }) {
+export function SourcesList({ sources, title, empty }: { sources: string[]; title: string; empty: string }) {
   return (
-    <Section id="sources" title={COPY.sources}>
+    <Section id="sources" title={title}>
       {sources.length === 0 ? (
-        <p className="muted">Sources for this world are coming soon.</p>
+        <p className="muted">{empty}</p>
       ) : (
         <ol className="sources">
           {sources.map((s, i) => (
@@ -137,12 +131,12 @@ export function SourcesList({ sources }: { sources: string[] }) {
   );
 }
 
-/** Shown only in development builds, so the team can see which worlds Claude drafted. */
-export function DraftTag({ draftBy }: { draftBy?: string }) {
+/** Shown only in development builds, so the team can see which paths Claude drafted. */
+export function DraftTag({ draftBy, label }: { draftBy?: string; label: string }) {
   if (!draftBy || process.env.NODE_ENV === "production") return null;
   return (
     <p className="draft-tag">
-      {COPY.draftTag} <span className="muted">(draft_by: {draftBy})</span>
+      {label} <span className="muted">(draft_by: {draftBy})</span>
     </p>
   );
 }

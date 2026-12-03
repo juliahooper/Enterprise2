@@ -1,15 +1,17 @@
-# World data for the path home page. Drafted by Claude from the sources listed;
+# Text and data for this path's page (/<path>). Drafted by Claude from the sources listed;
 # path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
 world:
   number: 4
   city: Geneva
-  path_label: Not-for-profit & research
+  path_label: Joining a not-for-profit or research group
   tagline: Build for a mission.
   accent: '#C08BFF'
   banner: /pixel/banners/geneva.svg
+  banner_alt: 'Pixel art of Geneva on a clear starry night: Mont Blanc, the wooden globe at CERN, the
+    Palais des Nations with its row of flags and the Jet d''Eau on the lake.'
   weather: moon
 what:
-- This road means writing software for a charity, an NGO, a public body or a research lab. The organisation
+- This path means writing software for a charity, an NGO, a public body or a research lab. The organisation
   exists for a mission, not for profit, so the roadmap is set by the people it serves, by funders and
   by science.
 - 'It is bigger than people think: Ireland has about 11,500 registered charities [1], and the sector employs
@@ -105,17 +107,17 @@ fit_check:
       points: 0
   results:
   - min: 70
-    title: Pole position
+    title: Strong match
     text: 'Strong public service motivation: you want your code to serve people and a mission. Start with
-      the Ethics checkpoint.'
+      the Ethics topic.'
   - min: 40
-    title: In the pack
+    title: Partial match
     text: You care about impact but also about pay and pace. A mission-driven company, or research after
       a few years in industry, could fit.
   - min: 0
-    title: Pit crew for now
-    text: Mission-first work may not be your road right now, and that is fine. Try the Zurich or Dublin
-      worlds.
+    title: Not your best match right now
+    text: Mission-first work may not be your path right now, and that is fine. Try the Zurich or Dublin
+      paths.
 sources:
 - 'Charities Regulator, Annual Report 2025: 11,466 registered charities at the end of 2025 (via Law Society
   Gazette, July 2026).'

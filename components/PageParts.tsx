@@ -11,6 +11,6 @@ export function AuthorTag({ author, raw }: { author?: TeamMember; raw?: string }
   );
 }
 
-export function EmptySection() {
-  return <p className="empty-section">This section is still being written.</p>;
+export function EmptySection({ text }: { text: string }) {
+  return <p className="empty-section">{text}</p>;
 }

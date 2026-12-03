@@ -1,12 +1,14 @@
-# World data for the path home page. Drafted by Claude from the sources listed;
+# Text and data for this path's page (/<path>). Drafted by Claude from the sources listed;
 # path lead: edit freely, replace PLACEHOLDERs, then delete the draft_by line and update ai_use in home.md.
 world:
   number: 3
   city: Zurich
-  path_label: Multinational
+  path_label: Joining an MNC
   tagline: Join a big tech company.
   accent: '#5FB6FF'
   banner: /pixel/banners/zurich.svg
+  banner_alt: 'Pixel art of Zurich at a snowy blue hour: snow-capped Alps, the Grossmünster twin towers,
+    glass offices at Europaallee and a blue-and-white tram.'
   weather: snow
 what:
 - Joining a multinational means working at a company with thousands of engineers, offices in many countries
@@ -38,15 +40,12 @@ racer_profile:
 checkpoint_icons:
 - icon: planner
   title: Project management
-  game: Mini-game TBC
   topic: topic-1
 - icon: tbc
   title: Topic 2 (TBC)
-  game: Mini-game TBC
   topic: topic-2
 - icon: tbc
   title: Topic 3 (TBC)
-  game: Mini-game TBC
   topic: topic-3
 - icon: heart
   title: Ethics
@@ -106,15 +105,15 @@ fit_check:
       points: 0
   results:
   - min: 70
-    title: Pole position
+    title: Strong match
     text: 'You value scale, structure and learning from experts: classic multinational strengths. Read
-      the Ethics checkpoint before your first launch.'
+      the Ethics topic before your first launch.'
   - min: 40
-    title: In the pack
+    title: Partial match
     text: You would do well at a big company but might get restless. A scale-up could give you both.
   - min: 0
-    title: Pit crew for now
-    text: Big-company process may frustrate you. Try the Dublin or San Francisco worlds.
+    title: Not your best match right now
+    text: Big-company process may frustrate you. Try the Dublin or San Francisco paths.
 sources:
 - 'IDA Ireland, Annual Report 2025: on-the-ground employment in client companies reached 312,468, around
   11% of total national employment. idaireland.com'

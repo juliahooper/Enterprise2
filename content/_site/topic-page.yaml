@@ -1,0 +1,29 @@
+# Standard text on every topic page (/<path>/<topic>).
+#
+# The topic itself is written in content/<path>/<topic>/content.md. This file only holds the
+# labels around it. Layout and styling live in app/[path]/[topic]/page.tsx and app/globals.css.
+#
+# Words in {curly brackets} are filled in by the site: keep them as they are.
+# If a line contains a colon followed by a space, wrap the whole line in "double quotes".
+
+# The small line above the topic title.
+eyebrow: "{city} · Topic {n} of {total}"
+# The same line for a topic beyond the main four.
+eyebrow_extra: "{city} · Topic {n}"
+
+by: By {name}
+read_time: "{minutes} min read"
+activity_time: " + 5 min activity"
+
+# The progress bar that follows you down the page.
+sections: Section
+sections_label: Sections on this page
+
+nav_label: Topics on this path
+back: Back to {path}
+next: "Topic {n}: {title}"
+to_finish: "Finish line: reflection questions"
+
+written_by: Written by
+ai_use: "AI use:"
+empty: This section is still being written.

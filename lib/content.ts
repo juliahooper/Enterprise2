@@ -8,12 +8,23 @@ import { resolveAuthor, type TeamMember } from "./team";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
-export const PATH_LABELS: Record<string, string> = {
-  founder: "Becoming a Founder",
-  startup: "Joining a Startup",
+/** Fallback names, for a path folder without a world.yaml. The real names are world.yaml's path_label. */
+const PATH_LABELS: Record<string, string> = {
+  founder: "Becoming a founder",
+  startup: "Joining a startup",
   mnc: "Joining an MNC",
-  "not-for-profit": "Not-for-Profit, Charity or Research",
+  "not-for-profit": "Joining a not-for-profit or research group",
 };
+
+/** A path's name, e.g. "Becoming a founder", from content/<path>/world.yaml. */
+function pathLabel(slug: string): string {
+  const file = path.join(CONTENT_DIR, slug, "world.yaml");
+  if (fs.existsSync(file)) {
+    const label: unknown = YAML.parse(fs.readFileSync(file, "utf8"))?.world?.path_label;
+    if (typeof label === "string" && label.trim()) return label.trim();
+  }
+  return PATH_LABELS[slug] ?? slug;
+}
 
 /** Titles left over from content/_template — the section hasn't been started. */
 const PLACEHOLDER_TITLES = [/^topic title here$/i, /^path title here/i];
@@ -175,7 +186,7 @@ async function toDoc(src: SourceFile, fallbackTitle: string, interactives: Inter
 
 export async function getPathHome(pathSlug: string): Promise<ContentDoc> {
   const src = readSource(path.join(CONTENT_DIR, pathSlug, "home.md"));
-  return toDoc(src, PATH_LABELS[pathSlug] ?? pathSlug);
+  return toDoc(src, pathLabel(pathSlug));
 }
 
 export async function getTopic(pathSlug: string, topicSlug: string): Promise<ContentDoc> {
@@ -187,7 +198,7 @@ export async function getTopic(pathSlug: string, topicSlug: string): Promise<Con
 export function getNavTree(): NavPath[] {
   return getPathSlugs().map((slug) => ({
     slug,
-    label: PATH_LABELS[slug] ?? slug,
+    label: pathLabel(slug),
     topics: getTopicSlugs(slug).map((topicSlug) => {
       const src = findSection(slug, topicSlug) as SourceFile;
       const isPlaceholder = isPlaceholderTitle(src.frontmatter.title);

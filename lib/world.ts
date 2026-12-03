@@ -8,13 +8,30 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { z } from "zod";
-import { WORLD_FALLBACK, citySlug } from "./copy";
 import { getInteractives, getNavTree, type NavTopic } from "./content";
 
 const CONTENT_DIR = path.join(process.cwd(), "content");
 
-/** Worlds in race order (World 1 to 4). */
+/** Paths in page order (Path 1 to 4). */
 export const WORLD_ORDER = ["founder", "startup", "mnc", "not-for-profit"] as const;
+
+/** Fallbacks when a world.yaml is missing (a new path folder still renders). */
+const WORLD_FALLBACK: Record<string, { city: string; accent: string; banner: string; number: number }> = {
+  founder: { city: "San Francisco", accent: "#FF8A5C", banner: "/pixel/banners/san-francisco.svg", number: 1 },
+  startup: { city: "Dublin", accent: "#3DF5A0", banner: "/pixel/banners/dublin.svg", number: 2 },
+  mnc: { city: "Zurich", accent: "#5FB6FF", banner: "/pixel/banners/zurich.svg", number: 3 },
+  "not-for-profit": { city: "Geneva", accent: "#C08BFF", banner: "/pixel/banners/geneva.svg", number: 4 },
+};
+
+/** City slug used in /pixel paths ("San Francisco" -> "san-francisco"). */
+export function citySlug(city: string): string {
+  return city
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a colour like '#FF8A5C'");
 
@@ -26,6 +43,8 @@ export const worldSchema = z.object({
     tagline: z.string().min(1),
     accent: hex,
     banner: z.string().startsWith("/", "must be a site path like /pixel/banners/dublin.svg"),
+    /** What the banner shows, for screen readers. */
+    banner_alt: z.string().default(""),
     weather: z.string().default(""),
   }),
   what: z.array(z.string()).default([]),
@@ -116,6 +135,7 @@ export interface WorldMeta {
   tagline: string;
   accent: string;
   banner: string;
+  bannerAlt: string;
 }
 
 export function getWorldMeta(pathSlug: string, fallbackLabel = pathSlug): WorldMeta {
@@ -131,6 +151,7 @@ export function getWorldMeta(pathSlug: string, fallbackLabel = pathSlug): WorldM
     tagline: w?.tagline ?? "",
     accent: w?.accent ?? fb?.accent ?? "#FF4FB0",
     banner: w?.banner ?? fb?.banner ?? "/pixel/banners/san-francisco.svg",
+    bannerAlt: w?.banner_alt || `Pixel art of ${city}.`,
   };
 }
 
@@ -241,7 +262,8 @@ export function getCheckpoints(pathSlug: string): { checkpoints: Checkpoint[]; e
       title: topic.isPlaceholder && entry?.title ? entry.title : topic.title,
       isPlaceholder: topic.isPlaceholder,
       icon: fs.existsSync(iconPath) ? `/pixel/icons/${meta.citySlug}/${icon}.svg` : `/pixel/icons/${meta.citySlug}/tbc.svg`,
-      game: games[0]?.title ?? entry?.game ?? "Mini-game TBC",
+      // Empty when no activity is named yet; the page shows its "coming soon" text.
+      game: games[0]?.title ?? entry?.game ?? "",
       hasGame: games.length > 0,
     };
   };

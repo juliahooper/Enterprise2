@@ -4,8 +4,9 @@ import { KartSprite } from "@/components/KartSprite";
 import { PickRoadButton } from "@/components/PickRoadButton";
 import { WhichWorld } from "@/components/WhichWorld";
 import { MobileChips, WorldChips, type ChipWorld } from "@/components/WorldChips";
+import { SourcesList } from "@/components/WorldParts";
 import { getNavTree } from "@/lib/content";
-import { COPY, SITE_NAME } from "@/lib/copy";
+import { getSiteText } from "@/lib/siteText";
 import { getCheckpoints, getWorldMeta, orderPaths } from "@/lib/world";
 
 type Pt = [number, number];
@@ -52,23 +53,31 @@ export default function LandingPage() {
   // Worlds without a spot on the map (a new path folder) still get a link below.
   const offMap = slugs.filter((s) => !SCENE[s]).map((s) => getWorldMeta(s, nav.find((p) => p.slug === s)?.label));
 
+  const { home, shared } = getSiteText();
+
   return (
     <main id="main" className="landing">
       <div className="landing-stage">
         <nav className="landing-nav" aria-label="Site">
           <Link href="/" className="landing-title" aria-current="page">
-            {SITE_NAME}
+            {shared.site_name}
           </Link>
           <div className="landing-links">
             <Link href="/garage" className="is-gold">
-              {COPY.buildYourKart}
+              {home.nav.build_kart}
             </Link>
-            <a href="#which">{COPY.whichWorld}</a>
-            <Link href="/about">{COPY.sources}</Link>
+            <a href="#quiz">{home.nav.quiz}</a>
+            <a href="#sources">{home.nav.sources}</a>
             <HudCoins />
           </div>
         </nav>
-        <h1 className="landing-h1">{COPY.landingH1}</h1>
+        <h1 className="landing-h1">
+          {home.title.map((line, i) => (
+            <span key={i} className="landing-h1-line">
+              {line}
+            </span>
+          ))}
+        </h1>
         <div className="crt" id="map">
           {/* The scene is one image; its text description covers all four islands. */}
           <img
@@ -76,7 +85,7 @@ export default function LandingPage() {
             src="/pixel/landing-scene.png"
             width={1280}
             height={940}
-            alt={COPY.landingSceneAlt}
+            alt={home.map_alt}
             fetchPriority="high"
           />
           <div className="scanlines" aria-hidden="true" />
@@ -86,36 +95,40 @@ export default function LandingPage() {
         <MobileChips worlds={worlds} />
       </div>
 
-      <section className="landing-strip" aria-label="How it works">
-        <p>{COPY.landingStrip}</p>
+      <section className="landing-strip" aria-label="About this workbook">
+        <p>{home.intro}</p>
         <div className="landing-buttons">
           <PickRoadButton />
           <Link href="/garage" className="pbtn pbtn-secondary">
             <KartSprite view="side" scale={1} decorative className="pbtn-kart-icon" />
-            {COPY.buildYourKart}
+            {home.buttons.build_kart}
           </Link>
-          <a href="#which" className="pbtn pbtn-gold">
-            {COPY.whichWorld}
+          <a href="#quiz" className="pbtn pbtn-gold">
+            {home.buttons.quiz}
           </a>
         </div>
       </section>
 
-      <section id="which" className="wrap world-section which" aria-labelledby="which-h">
-        <h2 id="which-h" className="section-title">
-          {COPY.whichWorld}
-        </h2>
-        <p className="measure">{COPY.whichWorldBody}</p>
-        <WhichWorld worlds={worlds.map(({ slug, city, label, accent }) => ({ slug, city, label, accent }))} />
-        {offMap.length > 0 && (
-          <ul className="more-worlds">
-            {offMap.map((m) => (
-              <li key={m.slug}>
-                <Link href={`/${m.slug}`}>{m.label}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <div className="wrap">
+        <section id="quiz" className="world-section which" aria-labelledby="quiz-h">
+          <h2 id="quiz-h" className="section-title">
+            {home.quiz.title}
+          </h2>
+          <p className="measure">{home.quiz.body}</p>
+          <WhichWorld worlds={worlds.map(({ slug, city, label, accent }) => ({ slug, city, label, accent }))} />
+          {offMap.length > 0 && (
+            <ul className="more-worlds">
+              {offMap.map((m) => (
+                <li key={m.slug}>
+                  <Link href={`/${m.slug}`}>{m.label}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <SourcesList sources={home.sources.items} title={home.sources.title} empty={home.sources.empty} />
+      </div>
     </main>
   );
 }

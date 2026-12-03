@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { KartSprite } from "@/components/KartSprite";
 import { SiteHeader } from "@/components/SiteHeader";
-import { COPY } from "@/lib/copy";
+import { getSiteText } from "@/lib/siteText";
 
-export const metadata: Metadata = { title: "Off the track" };
+export const metadata: Metadata = { title: getSiteText().shared.not_found.page_title };
 
 /** A road that runs out at a broken plank bridge, 80×24 grid. */
 function BrokenBridge() {
@@ -40,6 +40,7 @@ function BrokenBridge() {
 }
 
 export default function NotFound() {
+  const t = getSiteText().shared.not_found;
   return (
     <>
       <SiteHeader />
@@ -50,10 +51,10 @@ export default function NotFound() {
             <KartSprite view="side" scale={3} decorative />
           </div>
         </div>
-        <h1 className="page-title">{COPY.notFound}</h1>
+        <h1 className="page-title">{t.title}</h1>
         <p>
           <a href="/" className="pbtn pbtn-primary">
-            {COPY.backToMap}
+            {t.back}
           </a>
         </p>
       </main>

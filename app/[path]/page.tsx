@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Article } from "@/components/Article";
 import { CheckpointGrid } from "@/components/CheckpointGrid";
 import { CityBanner } from "@/components/CityBanner";
@@ -9,18 +9,11 @@ import { FitCheck } from "@/components/FitCheck";
 import { AuthorTag } from "@/components/PageParts";
 import { FinishLine, PreRace } from "@/components/RaceQuestions";
 import { SiteHeader } from "@/components/SiteHeader";
-import {
-  DraftTag,
-  GhostLaps,
-  ImagineBox,
-  RacerProfile,
-  Section,
-  SourcesList,
-  WhatThisRoadIs,
-} from "@/components/WorldParts";
+import { DraftTag, ImagineBox, Overview, RacerProfile, Section, SourcesList, StoryCards } from "@/components/WorldParts";
 import { getNavTree, getPathHome, getPathSlugs } from "@/lib/content";
-import { COPY, FIT_ROAD, VOCAB } from "@/lib/copy";
+import { fill } from "@/lib/fill";
 import { isBlank, parseAnecdotes, parseQuestions, splitHomeSections } from "@/lib/homeSections";
+import { getSiteText, type PathSectionId } from "@/lib/siteText";
 import { citeHtml, escapeHtml, getCheckpoints, getWorld, getWorldMeta } from "@/lib/world";
 
 export function generateStaticParams() {
@@ -32,14 +25,20 @@ export async function generateMetadata({ params }: { params: Promise<{ path: str
   const nav = getNavTree().find((p) => p.slug === path);
   if (!nav) return {};
   const meta = getWorldMeta(path, nav.label);
-  return { title: `${meta.label}: World ${meta.number}, ${meta.city}`, description: meta.tagline || undefined };
+  return { title: `${meta.label} · ${meta.city}`, description: meta.tagline || undefined };
 }
 
+/**
+ * A path page. Its headings and standard text come from content/_site/path-page.yaml,
+ * which also sets the order of the sections; the path's own words come from
+ * content/<path>/world.yaml and content/<path>/home.md.
+ */
 export default async function WorldPage({ params }: { params: Promise<{ path: string }> }) {
   const { path: pathSlug } = await params;
   const navPath = getNavTree().find((p) => p.slug === pathSlug);
   if (!navPath) notFound();
 
+  const t = getSiteText().pathPage;
   const home = await getPathHome(pathSlug);
   const world = getWorld(pathSlug);
   const meta = getWorldMeta(pathSlug, navPath.label);
@@ -55,6 +54,105 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
     ...sections.other.map((s) => `<h3 id="${escapeHtml(s.id)}">${escapeHtml(s.title)}</h3>${s.html}`),
   ].join("");
 
+  /** Each section the page can show, keyed by its id in path-page.yaml's `order`. */
+  const render: Record<PathSectionId, () => ReactNode> = {
+    before_you_read: () => (
+      <Section id="before" title={t.before_you_read.title}>
+        {pre.items.length > 0 || !isBlank(pre.before) ? (
+          <PreRace path={pathSlug} set={pre} />
+        ) : (
+          <p className="muted">{t.before_you_read.empty}</p>
+        )}
+      </Section>
+    ),
+
+    overview: () =>
+      world && (world.what.length > 0 || world.facts.length > 0) ? (
+        <Section id="overview" title={t.overview.title}>
+          <Overview world={world} />
+        </Section>
+      ) : null,
+
+    imagine_yourself: () =>
+      world && (world.imagine.length > 0 || world.racer_profile) ? (
+        <div className="pair">
+          {world.imagine.length > 0 && (
+            <Section id="imagine" title={t.imagine_yourself.title}>
+              <ImagineBox lines={world.imagine} />
+            </Section>
+          )}
+          {world.racer_profile && (
+            <Section id="profile" title={t.imagine_yourself.profile_title}>
+              <RacerProfile profile={world.racer_profile} />
+            </Section>
+          )}
+        </div>
+      ) : null,
+
+    topics: () => (
+      <Section id="topics" title={t.topics.title} className="is-feature">
+        <p className="section-lead">{fill(t.topics.lead, { count: checkpoints.length })}</p>
+        <CheckpointGrid path={pathSlug} checkpoints={checkpoints} />
+        {extra.length > 0 && (
+          <div className="more-checkpoints">
+            <h3 className="small-title">{t.topics.more}</h3>
+            <ul>
+              {extra.map((c) => (
+                <li key={c.slug}>
+                  <Link href={c.href} className={c.isPlaceholder ? "placeholder" : undefined}>
+                    {c.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Section>
+    ),
+
+    quiz: () =>
+      world?.fit_check ? (
+        <Section id="quiz" title={t.quiz.title}>
+          <FitCheck
+            path={pathSlug}
+            pathName={meta.label}
+            basisHtml={citeHtml(world.fit_check.basis)}
+            questions={world.fit_check.questions}
+            results={world.fit_check.results}
+          />
+        </Section>
+      ) : null,
+
+    finish_line: () => (
+      <Section id="finish" title={t.finish_line.title}>
+        <FinishLine
+          path={pathSlug}
+          topics={checkpoints.map((c) => c.slug)}
+          reflection={reflection}
+          preQuestions={pre.items}
+        />
+      </Section>
+    ),
+
+    additional_resources: () => (
+      <Section id="resources" title={t.additional_resources.title}>
+        {anecdotes.length === 0 && !anecdoteFallback && !moreHtml && (
+          <p className="muted">{t.additional_resources.empty}</p>
+        )}
+        {(anecdotes.length > 0 || anecdoteFallback) && (
+          <>
+            <h3 className="small-title">{t.additional_resources.stories_title}</h3>
+            {anecdotes.length > 0 && <StoryCards anecdotes={anecdotes} />}
+            {anecdoteFallback && <div className="prose measure" dangerouslySetInnerHTML={{ __html: anecdoteFallback }} />}
+          </>
+        )}
+        {moreHtml && <Article html={moreHtml} pageKey={`/${pathSlug}`} />}
+      </Section>
+    ),
+
+    sources: () => <SourcesList sources={world?.sources ?? []} title={t.sources.title} empty={t.sources.empty} />,
+  };
+
   const style = { "--accent": meta.accent } as CSSProperties;
 
   return (
@@ -64,102 +162,27 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
         <CityBanner
           variant="home"
           world={meta}
-          eyebrow={
-            <>
-              {VOCAB.world} {meta.number} · {meta.city}
-            </>
-          }
+          eyebrow={fill(t.eyebrow, { number: meta.number, city: meta.city })}
           title={meta.label}
         >
           {meta.tagline && <p className="banner-tagline">{meta.tagline}</p>}
         </CityBanner>
 
         <div className="wrap">
-          <DraftTag draftBy={world?.draft_by} />
+          <DraftTag draftBy={world?.draft_by} label={t.draft_tag} />
 
-          <Section id="checkpoints" title={COPY.chooseCheckpoint} className="is-feature">
-            <p className="section-lead">{COPY.chooseCheckpointLead}</p>
-            <CheckpointGrid path={pathSlug} checkpoints={checkpoints} />
-            {extra.length > 0 && (
-              <div className="more-checkpoints">
-                <h3 className="small-title">{COPY.moreCheckpoints}</h3>
-                <ul>
-                  {extra.map((c) => (
-                    <li key={c.slug}>
-                      <Link href={c.href} className={c.isPlaceholder ? "placeholder" : undefined}>
-                        {c.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </Section>
-
-          {world && (world.what.length > 0 || world.facts.length > 0) && <WhatThisRoadIs world={world} />}
-
-          {world && (world.imagine.length > 0 || world.racer_profile) && (
-            <div className="pair">
-              {world.imagine.length > 0 && (
-                <Section id="imagine" title={COPY.imagineYourself}>
-                  <ImagineBox lines={world.imagine} />
-                </Section>
-              )}
-              {world.racer_profile && (
-                <Section id="racer" title={COPY.racerProfile}>
-                  <RacerProfile profile={world.racer_profile} />
-                </Section>
-              )}
-            </div>
-          )}
-
-          <Section id="prerace" title={VOCAB.beforeYouRace}>
-            {pre.items.length > 0 || !isBlank(pre.before) ? (
-              <PreRace path={pathSlug} set={pre} />
-            ) : (
-              <p className="muted">{COPY.preRaceEmpty}</p>
-            )}
-          </Section>
-
-          {world?.fit_check && (
-            <Section id="fit" title={VOCAB.fitCheck}>
-              <FitCheck
-                path={pathSlug}
-                road={FIT_ROAD[pathSlug] ?? meta.label.toLowerCase()}
-                basisHtml={citeHtml(world.fit_check.basis)}
-                questions={world.fit_check.questions}
-                results={world.fit_check.results}
-              />
-            </Section>
-          )}
-
-          <GhostLaps anecdotes={anecdotes} extraHtml={anecdoteFallback} />
-
-          <Section id="finish" title={VOCAB.finishLine}>
-            <FinishLine
-              path={pathSlug}
-              topics={checkpoints.map((c) => c.slug)}
-              reflection={reflection}
-              preQuestions={pre.items}
-            />
-          </Section>
-
-          {moreHtml && (
-            <Section id="more" title={COPY.moreFromLead}>
-              <Article html={moreHtml} pageKey={`/${pathSlug}`} />
-            </Section>
-          )}
-
-          <SourcesList sources={world?.sources ?? []} />
+          {t.order.map((id) => (
+            <Fragment key={id}>{render[id]()}</Fragment>
+          ))}
 
           {!home.isPlaceholder && (
             <footer className="page-credit">
               <p>
-                Path home page by <AuthorTag author={home.author} raw={home.frontmatter.author} />
+                {t.credit} <AuthorTag author={home.author} raw={home.frontmatter.author} />
               </p>
               {home.frontmatter.ai_use && home.frontmatter.ai_use !== "none" && (
                 <p>
-                  <span className="muted">AI use:</span> {home.frontmatter.ai_use}
+                  <span className="muted">{t.ai_use}</span> {home.frontmatter.ai_use}
                 </p>
               )}
             </footer>

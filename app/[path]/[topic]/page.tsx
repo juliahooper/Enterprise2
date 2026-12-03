@@ -9,9 +9,10 @@ import { AuthorTag, EmptySection } from "@/components/PageParts";
 import { SiteHeader } from "@/components/SiteHeader";
 import { VisitAward } from "@/components/VisitAward";
 import { getNavTree, getPathSlugs, getTopic, getTopicSlugs } from "@/lib/content";
-import { COPY, VOCAB } from "@/lib/copy";
+import { fill } from "@/lib/fill";
 import { lapItems } from "@/lib/lapLabels";
 import { readMinutes } from "@/lib/readTime";
+import { getSiteText } from "@/lib/siteText";
 import { getCheckpoints, getWorldMeta } from "@/lib/world";
 
 export function generateStaticParams() {
@@ -52,6 +53,12 @@ export default async function TopicPage({ params }: Params) {
   const minutes = readMinutes(topic.contentHtml);
   const hasGame = topic.interactives.length > 0;
   const style = { "--accent": meta.accent } as CSSProperties;
+  const t = getSiteText().topicPage;
+  const eyebrow = fill(i >= 0 ? t.eyebrow : t.eyebrow_extra, {
+    city: meta.city,
+    n: here?.n ?? "?",
+    total: checkpoints.length,
+  });
 
   return (
     <>
@@ -61,18 +68,14 @@ export default async function TopicPage({ params }: Params) {
         <CityBanner
           variant="topic"
           world={meta}
-          eyebrow={
-            <>
-              {meta.city} · {VOCAB.checkpoint} {here?.n ?? "?"}
-              {i >= 0 ? ` of ${checkpoints.length}` : ""}
-            </>
-          }
+          eyebrow={eyebrow}
           title={topic.title}
         >
           {!topic.isEmpty && (
             <p className="banner-meta">
-              {showAuthor && <>By {authorName} · </>}
-              {minutes} min read{hasGame ? " + 5 min game" : ""}
+              {showAuthor && <>{fill(t.by, { name: authorName })} · </>}
+              {fill(t.read_time, { minutes })}
+              {hasGame ? t.activity_time : ""}
             </p>
           )}
         </CityBanner>
@@ -83,7 +86,7 @@ export default async function TopicPage({ params }: Params) {
 
         <div className="wrap topic-body">
           {topic.isEmpty ? (
-            <EmptySection />
+            <EmptySection text={t.empty} />
           ) : (
             <Article
               html={topic.contentHtml}
@@ -93,18 +96,18 @@ export default async function TopicPage({ params }: Params) {
             />
           )}
 
-          <nav className="checkpoint-nav" aria-label="Checkpoints">
+          <nav className="checkpoint-nav" aria-label={t.nav_label}>
             <Link href={`/${pathSlug}`} className="back-link">
               <span aria-hidden="true">◀ </span>
-              {COPY.backTo(meta.city)}
+              {fill(t.back, { path: meta.label, city: meta.city })}
             </Link>
             {next ? (
               <Link href={next.href} className="pbtn pbtn-primary">
-                {VOCAB.checkpoint} {next.n}: {next.title} <span aria-hidden="true">▶</span>
+                {fill(t.next, { n: next.n, title: next.title })} <span aria-hidden="true">▶</span>
               </Link>
             ) : isLast ? (
               <Link href={`/${pathSlug}#finish`} className="pbtn pbtn-primary">
-                {COPY.toFinishLine} <span aria-hidden="true">▶</span>
+                {t.to_finish} <span aria-hidden="true">▶</span>
               </Link>
             ) : null}
           </nav>
@@ -113,12 +116,12 @@ export default async function TopicPage({ params }: Params) {
             <footer className="page-credit">
               {showAuthor && (
                 <p>
-                  Written by <AuthorTag author={topic.author} raw={topic.frontmatter.author} />
+                  {t.written_by} <AuthorTag author={topic.author} raw={topic.frontmatter.author} />
                 </p>
               )}
               {topic.frontmatter.ai_use && topic.frontmatter.ai_use !== "none" && (
                 <p>
-                  <span className="muted">AI use:</span> {topic.frontmatter.ai_use}
+                  <span className="muted">{t.ai_use}</span> {topic.frontmatter.ai_use}
                 </p>
               )}
             </footer>
