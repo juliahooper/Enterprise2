@@ -30,7 +30,7 @@ describe("kart", () => {
       "Your kart from behind: a red Classic with gold trim, a white helmet and number 7.",
     );
     expect(describeKart({ ...DEFAULT_KART, shape: "buggy", body: "#3DF5A0", num: 12 }, "side")).toBe(
-      "Your kart from the side: a mint Buggy, number 12.",
+      "Your kart from the side: a mint Buggy with gold trim, a white helmet and number 12.",
     );
   });
 

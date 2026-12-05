@@ -1,17 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { fill } from "@/lib/fill";
-import { COINS, isCleared, topicKey, useProgress, type Progress } from "@/lib/progress";
+import { isCleared, useProgress } from "@/lib/progress";
 import type { Checkpoint } from "@/lib/world";
 import { useSiteText } from "./SiteText";
-
-const MAX_COINS = COINS.visit + COINS.game;
-
-function coinsEarned(p: Progress, path: string, topic: string): number {
-  const key = topicKey(path, topic);
-  return (p.awarded[`visit:${key}`] ? COINS.visit : 0) + (p.awarded[`game:${key}`] ? COINS.game : 0);
-}
 
 function Flag() {
   return (
@@ -28,7 +22,21 @@ function Flag() {
   );
 }
 
-/** The path page's topic list: one big link per topic, icon left, details right. */
+/**
+ * Each topic's colour, sampled from the city's banner art (`colour` in world.yaml): the topic's
+ * card and its tab share it, so the tab menu and the cards below read as one set. Without one,
+ * the CSS falls back to the world accent.
+ */
+function topicStyle(c: Checkpoint): CSSProperties | undefined {
+  return c.colour ? ({ "--card": c.colour } as CSSProperties) : undefined;
+}
+
+/**
+ * The path page's topic list: one coloured card per topic, icon left, details right. Every topic
+ * always says Start; "Completed" is added once you have opened the topic.
+ * The link's name is its visible text (topic number, title, Start, Completed), so speech
+ * input users can say what they see.
+ */
 export function CheckpointGrid({ path, checkpoints }: { path: string; checkpoints: Checkpoint[] }) {
   const progress = useProgress();
   const t = useSiteText().pathPage.topics;
@@ -36,35 +44,28 @@ export function CheckpointGrid({ path, checkpoints }: { path: string; checkpoint
     <ul className="checkpoints" role="list">
       {checkpoints.map((c) => {
         const cleared = isCleared(progress, path, c.slug);
-        const earned = coinsEarned(progress, path, c.slug);
-        const coins = fill(t.coins, { earned, max: MAX_COINS });
         const label = fill(t.label, { n: c.n });
-        const game = c.game || t.activity_coming_soon;
-        const status = cleared ? `, ${t.completed}` : earned > 0 ? `, ${coins}` : "";
         return (
           <li key={c.slug}>
             <Link
               href={c.href}
               className={`checkpoint${c.isPlaceholder ? " is-placeholder" : ""}${cleared ? " is-cleared" : ""}`}
-              aria-label={`${label}: ${c.title}, ${game}${status}`}
+              style={topicStyle(c)}
             >
-              {/* Decorative: the link's name already says what the topic is. */}
+              {/* Decorative: the link's text already says what the topic is. */}
               <img className="checkpoint-icon pixelated" src={c.icon} width={160} height={160} alt="" />
               <span className="checkpoint-text">
-                <span className="checkpoint-n">{label}</span>
-                <span className="checkpoint-title">{c.title}</span>
-                <span className="checkpoint-game">{game}</span>
+                <span className="checkpoint-n">{label}</span>{" "}
+                <span className="checkpoint-title">{c.title}</span>{" "}
                 <span className="checkpoint-foot">
                   <span className="checkpoint-race">
                     {t.open} <span aria-hidden="true">▶</span>
-                  </span>
-                  {cleared ? (
+                  </span>{" "}
+                  {cleared && (
                     <span className="checkpoint-status is-cleared">
                       <Flag /> {t.completed}
                     </span>
-                  ) : earned > 0 ? (
-                    <span className="checkpoint-status">{coins}</span>
-                  ) : null}
+                  )}
                 </span>
               </span>
             </Link>
@@ -72,5 +73,45 @@ export function CheckpointGrid({ path, checkpoints }: { path: string; checkpoint
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * The tab menu under the banner: one tab per topic, in its card's colour, linking straight to
+ * the topic. A plain navigation list (not an ARIA tablist), because each tab opens a page.
+ */
+export function TopicTabs({ path, checkpoints, label }: { path: string; checkpoints: Checkpoint[]; label: string }) {
+  const progress = useProgress();
+  const t = useSiteText().pathPage.topics;
+  if (checkpoints.length === 0) return null;
+  return (
+    <nav className="topic-tabs" aria-label={label}>
+      <ul className="topic-tabs-list" role="list">
+        {checkpoints.map((c) => {
+          const cleared = isCleared(progress, path, c.slug);
+          return (
+            <li key={c.slug}>
+              <Link
+                href={c.href}
+                className={`topic-tab${c.isPlaceholder ? " is-placeholder" : ""}`}
+                style={topicStyle(c)}
+              >
+                <span className="topic-tab-n">
+                  {fill(t.label, { n: c.n })}
+                  {cleared && (
+                    <>
+                      {" "}
+                      <Flag />
+                      <span className="sr-only">{t.completed}</span>
+                    </>
+                  )}
+                </span>{" "}
+                <span className="topic-tab-title">{c.title}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

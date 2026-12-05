@@ -9,13 +9,9 @@ export default function GaragePage() {
   const { garage } = getSiteText().shared;
   return (
     <>
-      <SiteHeader />
-      <main id="main" className="wrap garage-page">
-        <header className="page-head">
-          <h1 className="page-title">{garage.title}</h1>
-          <p className="measure">{garage.lead}</p>
-        </header>
-        <KartBuilder />
+      <SiteHeader backOnly />
+      <main id="main" className="garage-page">
+        <KartBuilder head={<h1 className="garage-title">{garage.title}</h1>} />
       </main>
     </>
   );

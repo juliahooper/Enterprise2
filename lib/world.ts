@@ -48,7 +48,6 @@ export const worldSchema = z.object({
     weather: z.string().default(""),
   }),
   what: z.array(z.string()).default([]),
-  facts: z.array(z.object({ big: z.string(), text: z.string() })).default([]),
   imagine: z.array(z.string()).default([]),
   racer_profile: z
     .object({
@@ -67,6 +66,11 @@ export const worldSchema = z.object({
         game: z.string().optional(),
         /** Topic folder this checkpoint points at. Without it, checkpoints follow reading order. */
         topic: z.string().optional(),
+        /**
+         * The topic's colour (its card frame, number badge and tab), sampled from the city's
+         * banner art. test/world.test.ts checks it is in the banner. Without it, the world accent.
+         */
+        colour: hex.optional(),
       }),
     )
     .default([]),
@@ -218,6 +222,8 @@ export interface Checkpoint {
   icon: string;
   game: string;
   hasGame: boolean;
+  /** From world.yaml; undefined means the world accent. */
+  colour?: string;
 }
 
 /** Pairs world.yaml checkpoint entries with topic folders. Pure, so it can be tested. */
@@ -265,6 +271,7 @@ export function getCheckpoints(pathSlug: string): { checkpoints: Checkpoint[]; e
       // Empty when no activity is named yet; the page shows its "coming soon" text.
       game: games[0]?.title ?? entry?.game ?? "",
       hasGame: games.length > 0,
+      colour: entry?.colour,
     };
   };
 

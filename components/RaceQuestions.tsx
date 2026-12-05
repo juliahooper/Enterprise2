@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { fill } from "@/lib/fill";
-import { isWorldComplete, setAnswer, updateProgress, useProgress } from "@/lib/progress";
+import { isWorldComplete, useProgress } from "@/lib/progress";
 import { useSiteText } from "./SiteText";
 
 export interface QuestionSet {
@@ -16,71 +16,37 @@ function Html({ html, className }: { html: string; className?: string }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-function AnswerList({ path, kind, set, label }: { path: string; kind: "pre" | "reflect"; set: QuestionSet; label: string }) {
-  const progress = useProgress();
-  const answers = progress[kind][path] ?? {};
-  const base = useId();
+/** A numbered list of questions to think about. Nothing to type: they are food for thought. */
+function QuestionList({ set }: { set: QuestionSet }) {
   return (
     <ol className="questions">
-      {set.items.map((q, i) => {
-        const id = `${base}-${i}`;
-        return (
-          <li key={i} className="question">
-            <div className="question-text" id={`${id}-q`} dangerouslySetInnerHTML={{ __html: q }} />
-            <label className="question-label" htmlFor={id}>
-              {label}
-            </label>
-            <textarea
-              id={id}
-              className="question-input"
-              rows={2}
-              aria-describedby={`${id}-q`}
-              value={answers[String(i)] ?? ""}
-              onChange={(e) => {
-                const text = e.target.value;
-                updateProgress((p) => setAnswer(p, kind, path, i, text));
-              }}
-            />
-          </li>
-        );
-      })}
+      {set.items.map((q, i) => (
+        <li key={i} className="question">
+          <div className="question-text" dangerouslySetInnerHTML={{ __html: q }} />
+        </li>
+      ))}
     </ol>
   );
 }
 
-/** "Before you read": the home page's pre-reading questions, each with a quick-answer box. */
-export function PreRace({ path, set }: { path: string; set: QuestionSet }) {
-  const t = useSiteText().pathPage.before_you_read;
-  if (set.items.length === 0) return <Html html={set.before + set.after} className="prose measure" />;
+/** "Before you read": the home page's pre-reading questions, to think over before the topics. */
+export function PreRace({ set }: { set: QuestionSet }) {
   return (
     <>
       <Html html={set.before} className="prose measure" />
-      <p className="note">{t.note}</p>
-      <AnswerList path={path} kind="pre" set={set} label={t.answer_label} />
+      {set.items.length > 0 && <QuestionList set={set} />}
       <Html html={set.after} className="prose measure" />
     </>
   );
 }
 
-/** "Finish line": reflection questions, unlocked by completing every topic on the path. */
-export function FinishLine({
-  path,
-  topics,
-  reflection,
-  preQuestions,
-}: {
-  path: string;
-  topics: string[];
-  reflection: QuestionSet;
-  preQuestions: string[];
-}) {
+/** "Finish line": reflection questions to think over, unlocked by completing every topic on the path. */
+export function FinishLine({ path, topics, reflection }: { path: string; topics: string[]; reflection: QuestionSet }) {
   const progress = useProgress();
   const t = useSiteText().pathPage.finish_line;
   const [shown, setShown] = useState(false);
   const unlocked = isWorldComplete(progress, path, topics);
   const open = unlocked || shown;
-  const pre = progress.pre[path] ?? {};
-  const preAnswered = preQuestions.map((q, i) => ({ q, a: pre[String(i)]?.trim() ?? "" })).filter((x) => x.a);
   const done = topics.filter((topic) => progress.cleared[`${path}/${topic}`]).length;
 
   if (reflection.items.length === 0 && !reflection.before) {
@@ -111,24 +77,9 @@ export function FinishLine({
       )}
       {open && (
         <div className="finish">
-          <div className="finish-questions">
-            <Html html={reflection.before} className="prose measure" />
-            {reflection.items.length > 0 && <AnswerList path={path} kind="reflect" set={reflection} label={t.answer_label} />}
-            <Html html={reflection.after} className="prose measure" />
-          </div>
-          {preAnswered.length > 0 && (
-            <aside className="pbx pbx-deep finish-pre" aria-label={t.your_answers}>
-              <h3 className="small-title">{t.your_answers}</h3>
-              <dl>
-                {preAnswered.map(({ q, a }, i) => (
-                  <div key={i}>
-                    <dt dangerouslySetInnerHTML={{ __html: q }} />
-                    <dd>{a}</dd>
-                  </div>
-                ))}
-              </dl>
-            </aside>
-          )}
+          <Html html={reflection.before} className="prose measure" />
+          {reflection.items.length > 0 && <QuestionList set={reflection} />}
+          <Html html={reflection.after} className="prose measure" />
         </div>
       )}
     </>

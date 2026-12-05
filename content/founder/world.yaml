@@ -7,8 +7,7 @@ world:
   tagline: Start your own company.
   accent: '#FF8A5C'
   banner: /pixel/banners/san-francisco.svg
-  banner_alt: 'Pixel art of San Francisco at golden sunset: the Golden Gate Bridge, the skyline and the
-    Transamerica Pyramid, and a small startup office with an orange stripe.'
+  banner_alt: 'Pixel art of San Francisco at golden sunset: the Golden Gate Bridge over the bay, Coit Tower on its hill, the Transamerica Pyramid among the towers and palms along the waterfront.'
   weather: sunset
 what:
 - Founding means starting a company from nothing. You pick the problem, build the first version, find
@@ -16,13 +15,6 @@ what:
   that is worth nothing yet.
 - It is the highest-risk path. Around one in five new businesses closes within its first year [1]. It
   is also the path with the most say over what gets built, and who you build it with.
-facts:
-- big: 1 in 5
-  text: new US businesses close in year one [1]
-- big: $500k
-  text: Y Combinator's standard investment, for 7% plus a stake set later [2]
-- big: ~500
-  text: early founders a year on Enterprise Ireland's New Frontiers [3]
 imagine:
 - It's June 2027. You've just handed in your final ISE project, and Stripe has offered you a graduate
   role in Dublin.
@@ -41,17 +33,21 @@ checkpoint_icons:
   title: Founder contracts
   game: Founders’ Agreement Stress Test
   topic: contract-negotiations
+  colour: "#FF7A3D" # Golden Gate Bridge
 - icon: shop
   title: Commercialisation
   game: Customer Interview Simulator
   topic: commercialisation
-- icon: coins
+  colour: "#FFC161" # the setting sun
+- icon: chart
   title: Finance and valuation
   game: Runway and Dilution Simulator
   topic: finance-valuation
+  colour: "#C86A82" # the Marin hills
 - icon: scales
   title: Corruption and governance
   topic: corruption-and-governance
+  colour: "#F0CDB4" # the Transamerica Pyramid
 fit_check:
   basis: Each one maps to a trait research links with founders [4] [5].
   questions:

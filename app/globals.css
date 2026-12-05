@@ -26,6 +26,7 @@
 
   --font-pixel-stack: var(--font-pixel), "Courier New", monospace;
   --font-body-stack: var(--font-body), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display-stack: var(--font-display), var(--font-pixel), "Courier New", monospace;
 
   --pad: 40px;
   --max: 1280px;
@@ -164,10 +165,8 @@ a.placeholder { color: var(--muted); }
 
 .eyebrow.accent { color: var(--accent); }
 
-/* Pixel font: only for short display text, never below 11px. */
-.page-title,
-.section-title,
-.small-title {
+/* Pixel font: only for short labels (badges, counters, "Start"), never below 11px. */
+.page-title {
   font-family: var(--font-pixel-stack);
   font-weight: 400;
   letter-spacing: 0;
@@ -180,22 +179,48 @@ a.placeholder { color: var(--muted); }
   margin: 24px 0 12px;
 }
 
+/*
+ * Section headings share the page title's display face, in sentence case and without its stroke,
+ * so they read at a glance; the pixel face was hard to read at heading length.
+ */
 .section-title {
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--pink);
-  margin: 0 0 16px;
+  font-family: var(--font-display-stack);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--accent); /* the world's colour on world pages; pink elsewhere */
+  margin: 0 0 20px;
+  text-wrap: balance;
 }
 
 .small-title {
-  font-size: 13px;
-  line-height: 1.5;
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.3;
   color: var(--gold);
-  margin: 20px 0 10px;
+  margin: 24px 0 12px;
 }
 
 @media (max-width: 768px) {
   .page-title { font-size: 28px; }
+  .section-title { font-size: 21px; }
+}
+
+/*
+ * Page titles take the landing title's lettering: wide, squared, all capitals. The web font is
+ * lighter than the art, so a stroke in the text's own colour (drawn under the fill) thickens it.
+ */
+.page-title,
+.world-title,
+.banner-title,
+.garage-title {
+  font-family: var(--font-display-stack);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.07em currentColor;
+  paint-order: stroke fill;
 }
 
 /* ---------- Pixel primitives ---------- */
@@ -257,9 +282,10 @@ a.placeholder { color: var(--muted); }
   border: 0;
   padding: 8px 0;
   color: var(--gold);
-  font-family: var(--font-pixel-stack);
-  font-size: 11px;
-  line-height: 1.6;
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.5;
   text-decoration: underline;
   text-underline-offset: 4px;
   min-height: 44px;
@@ -281,7 +307,10 @@ a.placeholder { color: var(--muted); }
   .mchip {
     transition: transform 0.12s steps(3);
   }
-  .pbtn:hover { transform: translateY(-3px); }
+  @media (hover: hover) and (pointer: fine) {
+    .pbtn:hover { transform: translateY(-3px); }
+  }
+  .pbtn:active { transform: translateY(2px); transition-duration: 0s; }
 }
 
 /* ---------- Site header and footer ---------- */
@@ -290,6 +319,8 @@ a.placeholder { color: var(--muted); }
   background: var(--bg);
   border-bottom: 4px solid var(--panel-deep);
 }
+
+.site-header.is-back-only { border-bottom: 0; }
 
 .site-header-inner {
   max-width: var(--max);
@@ -329,18 +360,6 @@ a.placeholder { color: var(--muted); }
 
 .site-nav a:hover { color: var(--pink); }
 
-.hud-coins {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-pixel-stack);
-  font-size: 11px;
-  color: var(--gold);
-  white-space: nowrap;
-}
-
-.hud-coin { flex: none; }
-
 .site-footer {
   margin-top: 64px;
   background: var(--panel-deep);
@@ -375,7 +394,12 @@ a.placeholder { color: var(--muted); }
   height: auto;
 }
 
-.banner-home .banner-art { aspect-ratio: 160 / 48; }
+.banner-home .banner-art {
+  aspect-ratio: 160 / 48;
+  max-height: 320px;
+  object-fit: cover;
+  object-position: center bottom;
+}
 
 .banner-topic { height: 288px; }
 
@@ -405,7 +429,10 @@ a.placeholder { color: var(--muted); }
 
 .banner-home .banner-kart {
   left: 42.5%;
-  bottom: 2.6%;
+  /* The tyres stand 2.6% of the art's full height (30% of its width) above its bottom, in width
+     units: the art may be cropped from the top (see the path-page banner cap), and the road must
+     stay under the wheels. The sprite's bottom 3 rows (each 1/48 of its width) are shadow. */
+  bottom: calc(30cqw * 0.026 - 9.4cqw * 3 / 48);
   width: 9.4%;
 }
 
@@ -422,13 +449,6 @@ a.placeholder { color: var(--muted); }
   text-shadow: 2px 2px 0 #000;
 }
 
-.banner-home .banner-text {
-  left: var(--pad);
-  top: 28px;
-  right: var(--pad);
-  max-width: 760px;
-}
-
 .banner-topic .banner-text {
   left: var(--pad);
   right: calc(var(--pad) + 120px);
@@ -439,7 +459,6 @@ a.placeholder { color: var(--muted); }
 
 .banner-title {
   margin: 8px 0 0;
-  font-family: var(--font-pixel-stack);
   font-weight: 400;
   font-size: 46px;
   line-height: 1.05;
@@ -449,7 +468,6 @@ a.placeholder { color: var(--muted); }
 
 .banner-topic .banner-title { font-size: 40px; }
 
-.banner-tagline,
 .banner-meta {
   margin: 10px 0 0;
   font-size: 18px;
@@ -463,13 +481,6 @@ a.placeholder { color: var(--muted); }
 }
 
 @media (max-width: 768px) {
-  /* The 160:48 strip is too short for a title on phones: put the text under it. */
-  .banner-home .banner-text {
-    position: static;
-    padding: 18px var(--pad) 8px;
-    max-width: none;
-    background: var(--bg);
-  }
   .banner-title,
   .banner-topic .banner-title { font-size: 28px; }
   .banner-topic { height: 260px; }
@@ -480,17 +491,169 @@ a.placeholder { color: var(--muted); }
 
 /* ---------- World home page ---------- */
 
+/*
+ * The path page's title: as on the landing page and in the garage, it sits on plain page colour
+ * (never over art), in white pixel letters with a neon glow, here in the path's own accent.
+ * It flickers on once. The city banner follows as art alone.
+ */
+.world-head {
+  padding-top: 32px;
+  padding-bottom: 28px;
+}
+
+.world-eyebrow { color: var(--accent); }
+
+.world-title {
+  margin: 12px 0 0;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1.15;
+  color: var(--text-strong);
+  max-width: 900px;
+  text-shadow:
+    0 0 1px #fff,
+    0 0 10px var(--accent),
+    0 0 26px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-title { animation: marquee-on 700ms steps(1, end) 200ms both; }
+}
+
+.world-tagline {
+  margin: 14px 0 0;
+  max-width: var(--measure);
+  font-size: 19px;
+  color: var(--text);
+}
+
+/*
+ * The banner rises out of the page colour and sinks back into it, as the landing scene does. The
+ * bottom fade is shorter than the top one, so it takes the edge of the tarmac but not the kart.
+ * On wide screens it is capped and cropped from the top of the sky, so the road and kart stay in
+ * view without pushing the page's content far down.
+ */
+.banner-home {
+  container-type: inline-size;
+  max-height: 320px;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 90%, transparent);
+}
+
+@media (max-width: 768px) {
+  .world-head { padding-top: 20px; padding-bottom: 20px; }
+  .world-title { font-size: 26px; line-height: 1.25; }
+  .world-tagline { font-size: 17px; }
+}
+
+/*
+ * Boxes on the path page follow the garage panel: a flat panel on the page colour, no purple
+ * outline, and one panel shade (the deep shade barely shows against the page).
+ */
+.world .pbx {
+  background: var(--panel);
+  box-shadow:
+    0 -4px 0 0 #0b0820,
+    0 4px 0 0 #0b0820,
+    -4px 0 0 0 #0b0820,
+    4px 0 0 0 #0b0820,
+    4px 4px 0 4px rgba(0, 0, 0, 0.25);
+}
+
 .world-section {
-  padding-top: 36px;
+  --section-top: 36px;
+  padding-top: var(--section-top);
   padding-bottom: 12px;
   scroll-margin-top: 24px;
 }
 
-.world-section.is-feature { padding-top: 40px; }
-
 .section-lead {
-  margin: -6px 0 24px;
+  margin: -8px 0 24px;
   color: var(--muted);
+}
+
+/*
+ * The race line. The page is a course: the sections from the overview to the finish line are
+ * legs, and a kerb (the banner's own accent-and-white kerb, stood on end) runs down their left
+ * edge from the first heading to the finish. Each leg's heading is a gate on it; the last gate
+ * is chequered. Additional resources and sources come after the finish, off the line.
+ * Where the browser supports scroll-driven animation, the kerb beside the leg you are reading is
+ * lit and the rest dims; otherwise (and under reduced motion) it is simply lit.
+ */
+.world {
+  --gutter: 64px;
+  --kerb: 8px;
+  --gate: 22px;
+  /* Centre of a heading's first line, from the top of its leg. */
+  --gate-y: calc(36px + 26px * 0.625);
+}
+
+.leg {
+  position: relative;
+  padding-left: var(--gutter);
+  padding-bottom: 28px;
+}
+
+.leg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--kerb);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--accent) 0 16px,
+    color-mix(in srgb, #fffdf7 70%, var(--accent)) 16px 32px
+  );
+}
+
+.leg.is-start::before { top: var(--gate-y); }
+.leg.is-finish::before { bottom: auto; height: var(--gate-y); }
+.leg.is-start.is-finish::before { display: none; }
+
+/* The gate: a square of the accent on the kerb, cut out of it by a ring of page colour. */
+.leg > .world-section > .section-title,
+.leg > .pair > .world-section:first-child > .section-title {
+  position: relative;
+}
+
+.leg > .world-section > .section-title::before,
+.leg > .pair > .world-section:first-child > .section-title::before {
+  content: "";
+  position: absolute;
+  top: calc(0.625em - var(--gate) / 2);
+  left: calc(var(--gutter) * -1 + var(--kerb) / 2 - var(--gate) / 2);
+  width: var(--gate);
+  height: var(--gate);
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+.leg.is-finish > .world-section > .section-title::before {
+  background: repeating-conic-gradient(#fffdf7 0 25%, #0b0820 0 50%) 0 0 / 11px 11px;
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 7px var(--accent);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .leg { view-timeline: --leg block; }
+    .leg::before {
+      animation: leg-lit linear both;
+      animation-timeline: --leg;
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes leg-lit {
+  0%, 100% { opacity: 0.3; }
+  20%, 80% { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .world { --gutter: 34px; --kerb: 6px; --gate: 16px; --gate-y: calc(36px + 21px * 0.625); }
+  .leg { padding-bottom: 16px; }
 }
 
 .draft-tag {
@@ -512,20 +675,52 @@ a.placeholder { color: var(--muted); }
   gap: 28px 40px;
 }
 
+.checkpoints > li { display: flex; }
+
+/*
+ * Each topic card is tinted with its own colour (--card, set per topic in CheckpointGrid) and
+ * framed in it with pixel corners; its tab in the menu under the banner uses the same colour.
+ */
 .checkpoint {
+  --card: var(--accent);
+  flex: 1;
   display: flex;
   gap: 22px;
   align-items: center;
-  padding: 8px;
+  padding: 18px 20px;
   color: var(--text);
   text-decoration: none;
+  background: color-mix(in srgb, var(--card) 14%, var(--panel));
+  box-shadow:
+    0 -4px 0 0 var(--card),
+    0 4px 0 0 var(--card),
+    -4px 0 0 0 var(--card),
+    4px 0 0 0 var(--card),
+    8px 8px 0 0 rgba(0, 0, 0, 0.35);
 }
 
-.checkpoint:hover { color: var(--text); }
+.checkpoint:hover,
+.checkpoint:focus-visible {
+  color: var(--text);
+  background: color-mix(in srgb, var(--card) 24%, var(--panel));
+}
+
+/* Topics still to be written keep their colour, fainter, so the set still matches the tabs. */
+.checkpoint.is-placeholder {
+  background: color-mix(in srgb, var(--card) 6%, var(--panel));
+  box-shadow:
+    0 -4px 0 0 color-mix(in srgb, var(--card) 40%, var(--line)),
+    0 4px 0 0 color-mix(in srgb, var(--card) 40%, var(--line)),
+    -4px 0 0 0 color-mix(in srgb, var(--card) 40%, var(--line)),
+    4px 0 0 0 color-mix(in srgb, var(--card) 40%, var(--line)),
+    8px 8px 0 0 rgba(0, 0, 0, 0.35);
+}
 
 @media (prefers-reduced-motion: no-preference) {
-  .checkpoint:hover,
   .checkpoint:focus-visible { transform: translateY(-6px); }
+  @media (hover: hover) and (pointer: fine) {
+    .checkpoint:hover { transform: translateY(-6px); }
+  }
 }
 
 .checkpoint:focus-visible { outline-offset: 4px; }
@@ -543,23 +738,40 @@ a.placeholder { color: var(--muted); }
   min-width: 0;
 }
 
-.checkpoint-n {
+/*
+ * The topic number is a badge filled with the topic's colour, in dark text: light banner colours
+ * read well as fills, where as text on the tinted card some would not.
+ * test/world.test.ts checks every topic colour against the dark text.
+ */
+.checkpoint-n,
+.topic-tab-n {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px 4px;
   font-family: var(--font-pixel-stack);
   font-size: 11px;
-  color: var(--accent);
+  line-height: 1.4;
+  color: #0b0820;
+  background: var(--card);
+}
+
+.checkpoint.is-placeholder .checkpoint-n,
+.topic-tab.is-placeholder .topic-tab-n {
+  color: var(--muted);
+  background: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--card) 40%, var(--line));
 }
 
 .checkpoint-title {
-  font-family: var(--font-pixel-stack);
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.25;
   color: var(--text-strong);
-  overflow-wrap: anywhere;
-}
-
-.checkpoint-game {
-  font-size: 16px;
-  color: var(--muted);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .checkpoint-foot {
@@ -585,56 +797,77 @@ a.placeholder { color: var(--muted); }
 
 .checkpoint-status.is-cleared { color: var(--gold); }
 
-.checkpoint.is-placeholder .checkpoint-title,
-.checkpoint.is-placeholder .checkpoint-n { color: var(--muted); }
+.checkpoint.is-placeholder .checkpoint-title { color: var(--muted); }
 
 .checkpoint.is-placeholder .checkpoint-title { font-style: normal; }
 
 .checkpoint:hover .checkpoint-race,
-.checkpoint:focus-visible .checkpoint-race { color: var(--pink); }
+.checkpoint:focus-visible .checkpoint-race { color: var(--text-strong); }
 
 .more-checkpoints ul { margin: 0; padding-left: 1.2em; }
 
 @media (max-width: 768px) {
-  .checkpoints { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .checkpoints { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .checkpoint-icon { width: 120px; height: 120px; }
 }
 
 @media (max-width: 400px) {
-  .checkpoint { gap: 14px; }
+  .checkpoint { gap: 14px; padding: 14px; }
   .checkpoint-icon { width: 80px; height: 80px; }
-  .checkpoint-title { font-size: 13px; }
+  .checkpoint-title { font-size: 19px; }
 }
 
-/* Facts */
-.facts {
+/* Topic tab menu under the banner: folder tabs on a rule, each topped with its topic's colour. */
+.topic-tabs {
+  margin-top: 28px;
+  border-bottom: 4px solid var(--line);
+}
+
+.topic-tabs-list {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin: 24px 4px 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
 }
 
-.fact {
-  padding: 16px;
+.topic-tabs-list > li { display: flex; }
+
+.topic-tab {
+  --card: var(--accent);
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 12px 14px;
+  border-top: 4px solid var(--card);
+  background: var(--panel);
+  color: var(--text-strong);
+  text-decoration: none;
 }
 
-.fact-big {
-  font-family: var(--font-pixel-stack);
-  font-size: 24px;
-  line-height: 1.2;
-  color: var(--gold);
-  overflow-wrap: anywhere;
+.topic-tab:hover,
+.topic-tab:focus-visible {
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--card) 24%, var(--panel));
 }
 
-.fact-text { font-size: 15px; line-height: 1.4; }
+.topic-tab:focus-visible { outline-offset: -3px; }
 
-@media (max-width: 900px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
+.topic-tab-title {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.topic-tab.is-placeholder { border-top-color: color-mix(in srgb, var(--card) 40%, var(--line)); }
+.topic-tab.is-placeholder .topic-tab-title { color: var(--muted); }
+
+@media (max-width: 640px) {
+  .topic-tabs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 sup.cite { line-height: 0; margin-left: 2px; }
@@ -673,7 +906,7 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   position: absolute;
   right: 16px;
   bottom: 8px;
-  color: var(--pink);
+  color: var(--accent);
   font-size: 14px;
 }
 
@@ -717,9 +950,9 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .racer-quote p { margin: 0; }
 
 .racer-name {
-  font-family: var(--font-pixel-stack);
-  font-size: 11px;
-  line-height: 1.6;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
   color: var(--accent);
 }
 
@@ -738,21 +971,12 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 
 .question::marker {
   font-family: var(--font-pixel-stack);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--accent);
 }
 
 .question-text p { margin: 0; }
 
-.question-label {
-  display: block;
-  margin: 10px 0 6px;
-  font-family: var(--font-pixel-stack);
-  font-size: 11px;
-  color: var(--gold);
-}
-
-.question-input,
 .garage-name input {
   width: 100%;
   padding: 10px 12px;
@@ -766,64 +990,130 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   resize: vertical;
 }
 
-.question-input:focus-visible,
 .garage-name input:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
 
-/* Fit check */
+/*
+ * Fit check. The pixel font stays on the short labels (the counter, the key caps, the score); the
+ * question and the answers are in the body face, large, so a full sentence reads easily. Progress
+ * is a strip of race track: the player's kart moves one gate per answer towards the flag.
+ */
 .fit {
   max-width: 860px;
   margin: 4px;
-  padding: 28px 30px;
+  padding: 28px 30px 30px;
 }
 
 .fit > p { max-width: var(--measure); }
 
 .fit-title {
-  font-family: var(--font-pixel-stack);
-  font-weight: 400;
-  font-size: 22px;
-  line-height: 1.3;
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.2;
   color: var(--text-strong);
   margin: 10px 0 14px;
+  text-wrap: balance;
 }
 
-.fit-top {
+.fit-head {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
+  gap: 20px;
 }
 
-.fit-pips { display: flex; gap: 6px; }
+.fit-lights { width: 76px; height: auto; flex: none; }
 
-.fit-pip {
-  width: 16px;
-  height: 16px;
-  display: block;
+/* Track: kerb on top, grey tarmac with a dashed line, a gate per question, the flag at the end. */
+.fit-track {
+  --kart-w: 68px;
+  position: relative;
+  height: 58px;
+  margin: 14px 0 26px;
+}
+
+.fit-track-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 253, 247, 0.85) 0 14px, transparent 14px 28px) 0 9px / 100% 3px no-repeat,
+    #3a3846;
+}
+
+/* The kerb is drawn as alternating blocks in the path's colour and white. */
+.fit-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 16px, #fffdf7 16px 32px);
+}
+
+.fit-gate {
+  position: absolute;
+  bottom: 22px;
+  left: calc(var(--k) * (100% - var(--kart-w)) + var(--kart-w) / 2 - 2px);
+  width: 4px;
+  height: 18px;
   background: var(--track);
+  box-shadow: 0 0 0 2px #0b0820;
 }
 
-.fit-pip.is-done { background: var(--accent); }
-.fit-pip.is-current { background: var(--gold); }
+.fit-gate.is-done { background: var(--accent); }
+.fit-gate.is-current { background: var(--gold); }
+
+.fit-flag {
+  position: absolute;
+  right: 4px;
+  bottom: 22px;
+  width: 39px;
+  height: auto;
+}
+
+.fit-kart-lane {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: calc(100% - var(--kart-w));
+  height: 40px;
+}
+
+.fit-kart {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  transform: translateX(calc(var(--p) * 100%));
+}
+
+.fit-kart svg { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fit-kart { transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+}
 
 .fit-question {
-  font-family: var(--font-pixel-stack);
-  font-weight: 400;
-  font-size: 18px;
-  line-height: 1.45;
+  font-family: var(--font-body-stack);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
   color: var(--text-strong);
-  margin: 0 0 20px;
+  margin: 0 0 22px;
+  max-width: 34ch;
 }
 
 .fit-options {
   list-style: none;
   margin: 0;
-  padding: 0 3px;
+  padding: 0 3px 6px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .fit-option,
@@ -839,20 +1129,116 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   text-align: left;
   background: var(--panel);
   color: var(--text);
-  box-shadow: 0 0 0 3px var(--line);
+  box-shadow: 0 0 0 3px var(--line-strong); /* 3:1 against the panel, like the garage's buttons */
   font-size: 18px;
   line-height: 1.4;
 }
 
-.fit-option:hover { box-shadow: 0 0 0 3px var(--accent); }
-
-.fit-option[aria-pressed="true"] {
-  background: var(--accent);
-  color: #000;
-  box-shadow: 0 0 0 3px var(--gold);
+/*
+ * An answer is an arcade button: a key cap, the answer, and a hard shadow under it that the
+ * button sinks into when pressed. The cursor points at whichever answer is under the pointer
+ * or has keyboard focus, as in a game menu.
+ */
+.fit-option {
+  position: relative;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 18px 12px 34px;
+  min-height: 64px;
+  color: var(--text-strong);
+  font-size: 19px;
+  box-shadow:
+    0 0 0 3px var(--line-strong),
+    0 6px 0 3px #0b0820;
 }
 
-.fit-key,
+.fit-cursor {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 14px;
+  height: auto;
+  margin-top: -13px;
+  visibility: hidden;
+}
+
+.fit-key {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  font-family: var(--font-pixel-stack);
+  font-size: 15px;
+  line-height: 1;
+  color: #0b0820;
+  background: var(--gold);
+  box-shadow:
+    inset 3px 3px 0 #fff6d0,
+    inset -3px -3px 0 #c47a22,
+    0 0 0 3px #0b0820;
+}
+
+.fit-label { min-width: 0; }
+
+.fit-option:focus-visible,
+.fit-option.is-picked,
+.fit-option[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 6px 0 3px #0b0820;
+  outline: none;
+}
+
+.fit-option:focus-visible .fit-cursor,
+.fit-option.is-picked .fit-cursor,
+.fit-option[aria-pressed="true"] .fit-cursor { visibility: visible; }
+
+@media (hover: hover) and (pointer: fine) {
+  .fit-option:hover {
+    background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 6px 0 3px #0b0820;
+  }
+  .fit-option:hover .fit-cursor { visibility: visible; }
+}
+
+/* Picked: the cap lights up in the path's colour and the button sinks into its shadow. */
+.fit-option.is-picked .fit-key {
+  background: var(--accent);
+  box-shadow:
+    inset 3px 3px 0 color-mix(in srgb, var(--accent) 45%, #fff),
+    inset -3px -3px 0 color-mix(in srgb, var(--accent) 60%, #000),
+    0 0 0 3px #0b0820;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fit-option { transition: transform 80ms steps(2); }
+  .fit-option:active,
+  .fit-option.is-picked {
+    transform: translateY(4px);
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 2px 0 3px #0b0820;
+  }
+  .fit-option:hover .fit-cursor,
+  .fit-option:focus-visible .fit-cursor { animation: fit-cursor-blink 900ms steps(1, end) infinite; }
+  .fit-option.is-picked { animation: fit-pick 260ms steps(1, end); }
+}
+
+@keyframes fit-cursor-blink {
+  0%, 60% { transform: translateX(0); }
+  60.01%, 100% { transform: translateX(-3px); }
+}
+
+@keyframes fit-pick {
+  0%, 33% { background: color-mix(in srgb, var(--accent) 40%, var(--panel)); }
+  34%, 66% { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+  67%, 100% { background: color-mix(in srgb, var(--accent) 40%, var(--panel)); }
+}
+
 .game-key {
   font-family: var(--font-pixel-stack);
   font-size: 13px;
@@ -860,17 +1246,19 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   flex: none;
 }
 
-.fit-option[aria-pressed="true"] .fit-key { color: #000; }
-
-.fit-back { margin-top: 14px; color: var(--text); }
+.fit-back { margin-top: 18px; color: var(--text); }
 
 .fit-result-row {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 18px;
 }
+
+.fit-trophy { width: 64px; height: auto; flex: none; }
+
+.fit-result-name { flex: 1 1 260px; min-width: 0; }
+.fit-result-name .fit-title { margin-bottom: 0; }
 
 .fit-score {
   font-family: var(--font-pixel-stack);
@@ -892,10 +1280,36 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   background: var(--accent);
 }
 
+/* On the result, the bar is ten cells, like a fuel gauge. */
+.fit-bar-cells {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  height: 22px;
+  margin: 18px 0;
+  background: none;
+}
+
+.fit-bar-cells > span {
+  height: 100%;
+  background: var(--track);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.fit-bar-cells > span.is-on {
+  background: var(--accent);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
 @media (max-width: 640px) {
-  .fit { padding: 22px 18px; }
-  .fit-title { font-size: 17px; }
-  .fit-question { font-size: 15px; }
+  .fit { padding: 22px 18px 24px; }
+  .fit-title { font-size: 22px; }
+  .fit-head { gap: 14px; }
+  .fit-lights { width: 57px; }
+  .fit-question { font-size: 21px; }
+  .fit-option { font-size: 17px; gap: 14px; padding-right: 14px; }
+  .fit-key { width: 34px; height: 34px; font-size: 13px; }
+  .fit-trophy { width: 48px; }
   .fit-score { font-size: 24px; }
 }
 
@@ -912,12 +1326,12 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .ghost { padding: 16px; }
 
 .ghost-title {
-  font-family: var(--font-pixel-stack);
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1.6;
+  font-weight: 600;
+  font-size: 19px;
+  line-height: 1.3;
   color: var(--gold);
   margin: 0 0 10px;
+  text-wrap: balance;
 }
 
 .ghost-body { font-size: 16px; line-height: 1.5; }
@@ -943,21 +1357,9 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .locked-progress { color: var(--muted); font-size: 15px; }
 
 .finish {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
-  gap: 32px;
-  align-items: start;
-}
-
-.finish-pre { margin: 4px; padding: 16px 18px; font-size: 15px; }
-.finish-pre .small-title { margin-top: 0; }
-.finish-pre dl { margin: 0; }
-.finish-pre dt { color: var(--muted); }
-.finish-pre dt p { margin: 0; }
-.finish-pre dd { margin: 2px 0 14px; color: var(--text-strong); }
-
-@media (max-width: 900px) {
-  .finish { grid-template-columns: minmax(0, 1fr); }
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* Sources */
@@ -1899,108 +2301,142 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 
 /* ---------- Landing ---------- */
 
-.landing { padding-bottom: 24px; }
+.landing { padding-bottom: 24px; overflow-x: clip; }
 
+/*
+ * The scene spans the whole window; it is the whole landing page. The band above it, in the page
+ * colour (the same as the sky's top rows), is room for the heading, clear of the islands.
+ */
 .landing-stage {
   position: relative;
-  max-width: var(--max);
-  margin: 0 auto;
+  padding-top: 9vw;
 }
 
-.crt {
+/*
+ * The landing scene: three pixel layers, 320 scene pixels wide and --scene-h tall (set by the
+ * page from lib/landing-scene.json), stretched to the full window width. The sky's top rows are
+ * --bg, so the heading sits on the page colour; at the bottom the page fades the scene out with
+ * a mask.
+ */
+.scene {
   position: relative;
-  margin: 16px;
-  border: 16px solid #222;
-  border-radius: 24px;
-  overflow: hidden;
-  background: var(--sky-1);
-  box-shadow: 0 0 0 4px #000, 0 12px 0 4px #000;
+  aspect-ratio: 320 / var(--scene-h, 300);
 }
 
-.crt-scene {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1280 / 940;
-}
-
-.crt .scanlines {
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px);
-  z-index: 1;
-}
-
-.crt-vignette {
+.scene-screen {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  border-radius: 8px;
-  box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.75);
-  z-index: 1;
+  overflow: hidden;
 }
 
-.landing-nav {
+.scene-layer {
   position: absolute;
-  z-index: 3;
-  top: 32px;
-  left: 32px;
-  right: 32px;
-  padding: 14px 32px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 4px 22px;
-  font-family: var(--font-pixel-stack);
-  text-shadow: 2px 2px 0 #000;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.landing-title {
-  font-size: 14px;
-  color: var(--text-strong);
-  text-decoration: none;
-  text-shadow: 3px 3px 0 #000;
-  padding: 12px 0;
+/* A 320-pixel strip of cumulus, repeated twice and moved one scene pixel at a time. */
+.scene-clouds {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(52 / var(--scene-h, 300) * 100%);
+  height: calc(40 / var(--scene-h, 300) * 100%);
+  overflow: hidden;
 }
 
-.landing-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 22px;
-  font-size: 11px;
+.scene-clouds-strip {
+  width: 200%;
+  height: 100%;
+  /* The image itself is set inline by the page, with a content hash in its URL. */
+  background-repeat: repeat-x;
+  background-position: 0 0;
+  background-size: 50% 100%;
 }
 
-.landing-links a {
-  color: var(--text-strong);
-  text-decoration: none;
-  padding: 14px 0;
+.scene .scanlines {
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 4px);
 }
 
-.landing-links a.is-gold { color: var(--gold); }
-.landing-links a:hover,
-.landing-title:hover { color: var(--pink); }
-.landing-links .hud-coins { text-shadow: 2px 2px 0 #000; }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-clouds-strip { animation: cloud-drift 240s steps(320) infinite; }
+}
 
+@keyframes cloud-drift {
+  to { transform: translateX(-50%); }
+}
+
+/*
+ * A window onto part of an image (app/page.tsx, CroppedImg): the page sets the box's aspect
+ * ratio and the image's size and offset, so only the artwork shows, not its empty canvas.
+ */
+.crop {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.crop img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+
+/* The garage link: the pixel tyre in the top right corner of the scene. */
+.kart-corner {
+  position: absolute;
+  z-index: 4;
+  top: 20px;
+  right: 24px;
+  display: block;
+  padding: 10px;
+  line-height: 0;
+  /* A pale rim so the dark tyre reads against the night sky. */
+  filter: drop-shadow(0 0 1px rgba(255, 253, 247, 0.6)) drop-shadow(3px 3px 0 #000);
+}
+
+.kart-corner .crop { width: 64px; }
+
+.kart-corner:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+/* On hover the tyre lifts and rolls a little. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .kart-corner { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .kart-corner:hover { transform: translateY(-3px) rotate(-12deg); }
+}
+
+/*
+ * The heading is the title artwork (public/pixel/E2_LandingPageTitle.svg), its text in the alt.
+ * It flickers on once, like a neon sign warming up.
+ */
 .landing-h1 {
   position: absolute;
   z-index: 3;
-  top: 108px;
-  left: 48px;
-  right: 48px;
+  top: 5vw;
+  left: 0;
+  right: 0;
+  width: min(66vw, 1300px);
   margin: 0 auto;
-  max-width: 960px;
-  text-align: center;
-  font-family: var(--font-pixel-stack);
-  font-weight: 400;
-  font-size: clamp(20px, 2.6vw, 33px);
-  line-height: 1.3;
-  color: var(--text-strong);
-  text-shadow:
-    4px 4px 0 #000,
-    -2px -2px 0 #000,
-    2px -2px 0 #000,
-    -2px 2px 0 #000;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-h1 { animation: marquee-on 700ms steps(1, end) 200ms both; }
+}
+
+/* Two flickers, then on: a sign warming up (well under three flashes a second). */
+@keyframes marquee-on {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  50% { opacity: 0.35; }
+  70%,
+  100% { opacity: 1; }
+}
+
 
 .world-chips {
   list-style: none;
@@ -2015,15 +2451,17 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 }
 
 .chip {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   padding: 8px 12px;
+  max-width: 15em;
   background: var(--panel);
   color: var(--text-strong);
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
   box-shadow:
     0 -4px 0 0 #0b0820,
     0 4px 0 0 #0b0820,
@@ -2036,6 +2474,7 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   font-family: var(--font-pixel-stack);
   font-size: 12px;
   line-height: 1.5;
+  white-space: nowrap;
 }
 
 .chip-label {
@@ -2053,6 +2492,19 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .chip:hover .chip-label,
 .chip:focus-visible .chip-label { color: #000; }
 
+/* A stepped pixel pointer under each chip, aimed at its island. */
+.chip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  width: 12px;
+  height: 8px;
+  translate: -50% 0;
+  background: #0b0820;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 66.7% 50%, 66.7% 100%, 33.3% 100%, 33.3% 50%, 0 50%);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chip:hover,
   .chip:focus-visible { transform: translateY(-3px); }
@@ -2061,8 +2513,9 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .cliff-kart {
   position: absolute;
   z-index: 2;
-  width: 9.4%;
   transform: translate(-50%, -100%);
+  /* The drive shrinks the kart with distance: about its wheels, so they stay on the track. */
+  transform-origin: 50% 100%;
   pointer-events: none;
   line-height: 0;
 }
@@ -2070,27 +2523,6 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .cliff-kart svg { width: 100%; height: auto; }
 
 .mobile-chips { display: none; }
-
-.landing-strip {
-  max-width: calc(var(--max) - 32px);
-  margin: 12px auto 0;
-  background: var(--panel-deep);
-  padding: 32px var(--pad);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.landing-strip p { margin: 0; max-width: 640px; }
-
-.landing-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  padding: 4px;
-}
 
 .which { padding-top: 48px; }
 
@@ -2167,26 +2599,22 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 }
 
 @media (max-width: 768px) {
-  .crt { margin: 8px; border-width: 8px; border-radius: 14px; }
-  .landing-nav {
-    position: static;
-    padding: 8px var(--pad);
-    text-shadow: none;
-  }
   .landing-h1 {
     position: static;
-    padding: 8px var(--pad) 4px;
-    font-size: 20px;
-    text-shadow: 3px 3px 0 #000;
+    width: auto;
+    /* Room above for the corner kart button. */
+    padding: 64px var(--pad) 12px;
   }
+  .landing-stage { padding-top: 0; }
+  .kart-corner { top: 8px; right: 8px; }
+  .kart-corner .crop { width: 48px; }
   .world-chips { display: none; }
-  .cliff-kart { width: 13%; }
   .mobile-chips {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
     list-style: none;
-    margin: 16px 0 0;
+    margin: 8px 0 0;
     padding: 0 var(--pad);
   }
   .mchip {
@@ -2204,8 +2632,6 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   }
   .mchip:hover { color: var(--text-strong); box-shadow: 0 0 0 3px var(--chip-accent); }
   .mchip img { width: 40px; height: 40px; }
-  .landing-strip { margin: 20px 0 0; }
-  .landing-buttons .pbtn { width: 100%; }
   .fit-scores { grid-template-columns: minmax(0, 1fr); }
 }
 
@@ -2214,27 +2640,198 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
 .page-head { padding: 12px 0 28px; }
 .page-head p { margin: 0; }
 
+/*
+ * The garage (app/garage/page.tsx): your kart alone on the page colour, an underglow in its body
+ * colour under it (--glow, set by KartBuilder), and the controls beside it.
+ * Wide screens: heading and kart on the left (the kart stays in view while the panel scrolls),
+ * panel on the right. Narrower: heading, then the kart as a sticky strip, then the controls.
+ */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff4fb0;
+}
+
 .garage {
+  --stage-h: 200px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 36px;
-  align-items: flex-start;
+  flex-direction: column;
 }
 
-.garage-preview {
-  flex: 1 1 460px;
-  min-width: 0;
-  margin: 4px;
-  padding: 24px;
+/* Echoes the landing title: white pixel letters with a violet neon glow, flickering on once. */
+.garage-title {
+  margin: 0;
+  padding: 28px var(--pad) 0;
+  text-align: center;
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--text-strong);
+  text-shadow:
+    0 0 1px #fff,
+    0 0 10px #9b5cff,
+    0 0 24px rgba(155, 92, 255, 0.6);
 }
 
-.garage-preview-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
+@media (prefers-reduced-motion: no-preference) {
+  .garage-title { animation: marquee-on 700ms steps(1, end) 200ms both; }
 }
+
+.garage-stage {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--stage-h);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+  background: var(--bg);
+  box-shadow: 0 4px 0 0 var(--panel-deep);
+}
+
+/* Widths are multiples of the sprite's 32 columns, so every pixel stays whole. */
+.garage-kart {
+  position: relative;
+  isolation: isolate;
+  width: 128px;
+  line-height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .garage-kart { transition: --glow 240ms ease; }
+}
+
+/* Underglow: a soft pool of the body colour on the ground, wider than the kart. */
+.garage-kart::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: -12%;
+  width: 180%;
+  height: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow) 72%, transparent),
+    color-mix(in srgb, var(--glow) 20%, transparent) 62%,
+    transparent
+  );
+}
+
+.garage-kart-body svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* The number plate: a landing map chip, its stepped pointer aimed at the kart. */
+.garage-plate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14px);
+  translate: -50% 0;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--panel);
+  color: var(--text-strong);
+  font-family: var(--font-pixel-stack);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  box-shadow:
+    0 -4px 0 0 #0b0820,
+    0 4px 0 0 #0b0820,
+    -4px 0 0 0 #0b0820,
+    4px 0 0 0 #0b0820,
+    4px 4px 0 4px rgba(0, 0, 0, 0.25);
+}
+
+.garage-plate::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  width: 12px;
+  height: 8px;
+  translate: -50% 0;
+  background: #0b0820;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 66.7% 50%, 66.7% 100%, 33.3% 100%, 33.3% 50%, 0 50%);
+}
+
+/* The controls column: the panel, then Randomise on its own under it. Padding clears the 4px rings. */
+.garage-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin: 28px calc(var(--pad) - 4px) 0;
+  padding: 4px;
+}
+
+.garage-randomise { width: 100%; }
+
+.garage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 20px;
+  background: var(--panel);
+  box-shadow:
+    0 -4px 0 0 #0b0820,
+    0 4px 0 0 #0b0820,
+    -4px 0 0 0 #0b0820,
+    4px 0 0 0 #0b0820,
+    4px 4px 0 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Keyboard focus never lands hidden under the sticky kart strip. */
+.garage-controls :is(button, input) { scroll-margin-top: calc(var(--stage-h) + 24px); }
+
+/*
+ * The panel's tabs: text over a 4px bar, gold under the open one (like the lap bar's segments).
+ * Not a gold fill, which already means "picked" on the option buttons below.
+ */
+.garage-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.garage-tab {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 10px 6px 12px;
+  border: 0;
+  border-bottom: 4px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-pixel-stack);
+  font-size: 12px;
+  line-height: 1.5;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.garage-tab[aria-selected="true"] { color: var(--text-strong); border-bottom-color: var(--gold); }
+
+@media (hover: hover) and (pointer: fine) {
+  .garage-tab[aria-selected="false"]:hover { color: var(--pink); border-bottom-color: var(--pink); }
+}
+
+/* Only the open tab shows (the others are [hidden]), so the panel fits that tab's controls. */
+.garage-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.garage-tabpanel[hidden] { display: none; }
+
+/* "Next: Paint" sits straight under the tab's controls. */
+.garage-next { align-self: flex-start; }
 
 .garage-label {
   font-family: var(--font-pixel-stack);
@@ -2244,55 +2841,11 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   margin: 0 0 10px;
 }
 
-.garage-plate {
-  font-family: var(--font-pixel-stack);
-  font-size: 13px;
-  color: var(--text-strong);
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.garage-rear {
-  margin-top: 12px;
-  padding-top: 24px;
-  background: linear-gradient(#2e2a80, #a2509f 70%, #e287b5);
-}
-
-.garage-side { background: #140f33; padding-top: 12px; }
-.garage-side-label { margin-top: 22px; }
-
-.garage-sprite {
-  display: block;
-  margin: 0 auto;
-  max-width: 100%;
-  height: auto;
-}
-
-.garage-road {
-  height: 28px;
-  margin-top: 6px;
-  background-color: #140f33;
-  background-image: repeating-linear-gradient(90deg, var(--gold) 0 24px, transparent 24px 72px);
-  background-size: 100% 4px;
-  background-position: 0 12px;
-  background-repeat: no-repeat;
-}
-
-.garage-road.is-thin { height: 12px; margin-top: 0; background-position: 0 4px; }
-
-.garage-controls {
-  flex: 1 1 400px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
 .garage-row { display: flex; flex-wrap: wrap; gap: 20px; }
-.garage-name { flex: 1 1 220px; }
+.garage-name { flex: 1 1 200px; }
 .garage-name label { display: block; }
 
-.number-picker { display: flex; align-items: center; gap: 10px; }
+.number-picker { display: flex; align-items: center; gap: 10px; padding: 3px; }
 
 .number-value {
   font-family: var(--font-pixel-stack);
@@ -2300,21 +2853,59 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   min-width: 44px;
   text-align: center;
   color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
 }
 
 .swatches,
-.pills { display: flex; flex-wrap: wrap; gap: 14px; padding: 6px; }
-
-.swatch {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  padding: 0;
-  border-radius: 4px;
-  box-shadow: 0 0 0 3px var(--line);
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  padding: 4px;
 }
 
+/* One row per list, however narrow: the tiles shrink (to 32px on a small phone) rather than wrap. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 8), minmax(0, 40px));
+  column-gap: 10px;
+  padding-bottom: 20px; /* room for the picked tile's pointer */
+}
+
+.swatches .swatch { width: auto; height: auto; aspect-ratio: 1; }
+
+.swatch,
+.pill {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.swatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: 0 0 0 3px var(--line-strong);
+}
+
+/* Picked: a gold ring and, like a map chip, a stepped pointer (a shape, not just a colour). */
 .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px #0b0820, 0 0 0 6px var(--gold); }
+
+.swatch[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: 12px;
+  height: 8px;
+  translate: -50% 0;
+  background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 66.7% 50%, 66.7% 100%, 33.3% 100%, 33.3% 50%, 0 50%);
+}
 
 .pill {
   min-height: 44px;
@@ -2322,7 +2913,7 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   padding: 12px 16px;
   border: 0;
   border-radius: 0;
-  background: var(--panel);
+  background: var(--panel-deep);
   color: var(--text-strong);
   box-shadow: 0 0 0 3px var(--line-strong);
   font-family: var(--font-pixel-stack);
@@ -2330,21 +2921,107 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   line-height: 1.5;
 }
 
-.pill:hover { box-shadow: 0 0 0 3px var(--gold); }
 .pill[aria-pressed="true"] { background: var(--gold); color: #000; box-shadow: 0 0 0 3px var(--gold); }
 
+/* Hover is the map chips' hover: pink, lifted. Mouse and trackpad only, so it never sticks on touch. */
+@media (hover: hover) and (pointer: fine) {
+  .swatch:hover { box-shadow: 0 0 0 3px var(--pink); }
+  .swatch[aria-pressed="true"]:hover { box-shadow: 0 0 0 3px #0b0820, 0 0 0 6px var(--gold); }
+  .pill:hover { background: var(--pink); color: #000; box-shadow: 0 0 0 3px var(--pink); }
+  .pill[aria-pressed="true"]:hover { background: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swatch,
+  .pill { transition: transform 0.12s steps(3); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .swatch:hover,
+    .pill:hover { transform: translateY(-3px); }
+    .swatch[aria-pressed="true"]:hover,
+    .pill[aria-pressed="true"]:hover { transform: none; }
+  }
+
+  /* Press: down a pixel step, at once (on touch too). */
+  .swatch:active,
+  .pill:active { transform: translateY(2px); transition-duration: 0s; }
+}
+
+/* The side view, as it drives along the path-page banners. */
+.garage-side {
+  padding: 10px 0 0;
+  background-color: var(--panel-deep);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 16px, transparent 16px 40px);
+  background-size: 100% 4px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 3px var(--line);
+  margin: 3px;
+  line-height: 0;
+}
+
+.garage-side-sprite {
+  display: block;
+  margin: 0 auto 6px;
+  max-width: 100%;
+  height: auto;
+}
+
 .garage-actions { display: flex; flex-wrap: wrap; gap: 16px; padding: 4px; }
-.garage-controls .note { margin: 0; }
+.garage-panel .note { margin: 0; }
 
 @media (max-width: 640px) {
-  .garage-preview { padding: 14px; }
+  .garage-panel { padding: 20px 16px; }
   .garage-actions .pbtn { width: 100%; }
+}
+
+@media (min-width: 641px) {
+  .garage { --stage-h: 280px; }
+  .garage-kart { width: 192px; }
+  .garage-title { font-size: 32px; }
+}
+
+/*
+ * Wide: heading and kart on the left, panel on the right. The kart's stage starts under the
+ * heading's row and is as tall as the tallest tab's panel, so the kart sits level with the middle
+ * of the controls and stays put as the panel's height changes from tab to tab.
+ */
+@media (min-width: 1100px) {
+  .garage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 460px;
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 36px var(--pad) 0;
+  }
+  .garage-title { grid-column: 1; grid-row: 1; position: relative; z-index: 1; padding: 0; }
+  .garage-stage {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: relative;
+    z-index: 0;
+    /*
+     * A fixed height (about the tallest tab's panel), not the panel's own: the panel shrinks to
+     * fit each tab, and the kart must not jump up and down when you switch tabs.
+     */
+    align-self: start;
+    height: 700px;
+    align-items: center;
+    padding-bottom: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .garage-kart { width: 320px; }
+  .garage-controls { grid-column: 2; grid-row: 1 / span 2; align-self: start; margin: 0; }
+  .garage-controls :is(button, input) { scroll-margin-top: 24px; }
 }
 
 /* ---------- About ---------- */
 
 .about-world { border-top: 4px solid var(--panel); }
-.about-world .section-title { color: var(--accent); }
 
 .ai-use { margin: 0; max-width: 90ch; font-size: 16px; }
 .ai-use > div { padding: 10px 0; border-bottom: 2px solid var(--panel); }
@@ -2372,7 +3049,8 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   position: absolute;
   left: 18%;
   top: 62.5%;
-  transform: translate(-50%, -100%);
+  /* The tyres stand on row 25 of the side sprite's 28; the rows under them are shadow. */
+  transform: translate(-50%, calc(-100% * 25 / 28));
   width: 15%;
   line-height: 0;
 }
@@ -2408,10 +3086,12 @@ sup.cite a:hover { color: var(--pink); text-decoration: underline; }
   .scanlines,
   .banner-kart,
   .cabinet-panel,
-  .checkpoint-nav,
-  .landing-strip { display: none !important; }
+  .checkpoint-nav { display: none !important; }
   .banner-text { position: static; color: #000; text-shadow: none; }
   .prose h2,
   .section-title { color: #000; }
   a { color: #000; }
+  .leg { padding-left: 0; }
+  .leg::before,
+  .leg .section-title::before { display: none !important; }
 }

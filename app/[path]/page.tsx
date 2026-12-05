@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { Article } from "@/components/Article";
-import { CheckpointGrid } from "@/components/CheckpointGrid";
+import { CheckpointGrid, TopicTabs } from "@/components/CheckpointGrid";
 import { CityBanner } from "@/components/CityBanner";
 import { FitCheck } from "@/components/FitCheck";
 import { AuthorTag } from "@/components/PageParts";
@@ -15,6 +15,9 @@ import { fill } from "@/lib/fill";
 import { isBlank, parseAnecdotes, parseQuestions, splitHomeSections } from "@/lib/homeSections";
 import { getSiteText, type PathSectionId } from "@/lib/siteText";
 import { citeHtml, escapeHtml, getCheckpoints, getWorld, getWorldMeta } from "@/lib/world";
+
+/** Sections drawn on the race line, from the start to the finish. */
+const ON_ROUTE = new Set<PathSectionId>(["before_you_read", "overview", "imagine_yourself", "topics", "quiz", "finish_line"]);
 
 export function generateStaticParams() {
   return getPathSlugs().map((path) => ({ path }));
@@ -51,6 +54,7 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
   const anecdoteFallback = anecdotes.length === 0 && !isBlank(sections.anecdotes?.html) ? sections.anecdotes?.html : undefined;
   const moreHtml = [
     isBlank(sections.intro) ? "" : sections.intro,
+    isBlank(sections.resources?.html) ? "" : (sections.resources?.html ?? ""),
     ...sections.other.map((s) => `<h3 id="${escapeHtml(s.id)}">${escapeHtml(s.title)}</h3>${s.html}`),
   ].join("");
 
@@ -59,7 +63,7 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
     before_you_read: () => (
       <Section id="before" title={t.before_you_read.title}>
         {pre.items.length > 0 || !isBlank(pre.before) ? (
-          <PreRace path={pathSlug} set={pre} />
+          <PreRace set={pre} />
         ) : (
           <p className="muted">{t.before_you_read.empty}</p>
         )}
@@ -67,7 +71,7 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
     ),
 
     overview: () =>
-      world && (world.what.length > 0 || world.facts.length > 0) ? (
+      world && world.what.length > 0 ? (
         <Section id="overview" title={t.overview.title}>
           <Overview world={world} />
         </Section>
@@ -129,7 +133,6 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
           path={pathSlug}
           topics={checkpoints.map((c) => c.slug)}
           reflection={reflection}
-          preQuestions={pre.items}
         />
       </Section>
     ),
@@ -155,9 +158,14 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
 
   const style = { "--accent": meta.accent } as CSSProperties;
 
+  // The sections on the "race line" (a kerb down the left that runs from the first of them to the
+  // finish); additional resources and sources sit after the finish, off the line.
+  const blocks = t.order.map((id) => ({ id, node: render[id]() })).filter((b) => b.node);
+  const legs = blocks.filter((b) => ON_ROUTE.has(b.id)).map((b) => b.id);
+
   return (
     <>
-      <SiteHeader />
+      <SiteHeader backOnly />
       <main id="main" className="world" data-world={pathSlug} style={style}>
         <CityBanner
           variant="home"
@@ -165,15 +173,25 @@ export default async function WorldPage({ params }: { params: Promise<{ path: st
           eyebrow={fill(t.eyebrow, { number: meta.number, city: meta.city })}
           title={meta.label}
         >
-          {meta.tagline && <p className="banner-tagline">{meta.tagline}</p>}
+          {meta.tagline && <p className="world-tagline">{meta.tagline}</p>}
         </CityBanner>
 
         <div className="wrap">
+          <TopicTabs path={pathSlug} checkpoints={checkpoints} label={t.topics.title} />
           <DraftTag draftBy={world?.draft_by} label={t.draft_tag} />
 
-          {t.order.map((id) => (
-            <Fragment key={id}>{render[id]()}</Fragment>
-          ))}
+          {blocks.map(({ id, node }) =>
+            ON_ROUTE.has(id) ? (
+              <div
+                key={id}
+                className={["leg", id === legs[0] ? "is-start" : "", id === legs.at(-1) ? "is-finish" : ""].filter(Boolean).join(" ")}
+              >
+                {node}
+              </div>
+            ) : (
+              <Fragment key={id}>{node}</Fragment>
+            ),
+          )}
 
           {!home.isPlaceholder && (
             <footer className="page-credit">

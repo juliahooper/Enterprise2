@@ -33,7 +33,6 @@ const homeSchema = z.object({
   title: z.array(s).min(1),
   map_alt: s,
   intro: s,
-  nav: z.object({ build_kart: s, quiz: s, sources: s }),
   buttons: z.object({ choose_path: s, build_kart: s, quiz: s }),
   quiz: z.object({
     title: s,
@@ -53,7 +52,7 @@ const pathPageSchema = z.object({
     .array(z.enum(PATH_SECTIONS))
     .refine((ids) => new Set(ids).size === ids.length, "lists a section twice"),
   eyebrow: s,
-  before_you_read: z.object({ title: s, note: s, answer_label: s, empty: s }),
+  before_you_read: z.object({ title: s, empty: s }),
   overview: z.object({ title: s }),
   imagine_yourself: z.object({ title: s, profile_title: s }),
   topics: z.object({
@@ -63,8 +62,6 @@ const pathPageSchema = z.object({
     label: s,
     open: s,
     completed: s,
-    coins: s,
-    activity_coming_soon: s,
   }),
   quiz: z.object({
     title: s,
@@ -86,8 +83,6 @@ const pathPageSchema = z.object({
     show: s,
     hide: s,
     empty: s,
-    answer_label: s,
-    your_answers: s,
   }),
   additional_resources: z.object({ title: s, stories_title: s, empty: s }),
   sources: z.object({ title: s, empty: s }),
@@ -117,13 +112,11 @@ const sharedSchema = z.object({
   site_name: s,
   description: s,
   skip_link: s,
-  coins: s,
   header: z.object({ home: s, build_kart: s }),
   footer: z.object({ text: s, about_link: s }),
   not_found: z.object({ page_title: s, title: s, back: s }),
   garage: z.object({
     title: s,
-    lead: s,
     note: s,
     save: s,
     randomise: s,
@@ -141,6 +134,11 @@ const sharedSchema = z.object({
     helmet: s,
     body_style: s,
     wheels: s,
+    tabs_label: s,
+    tab_racer: s,
+    tab_paint: s,
+    tab_parts: s,
+    next_tab: s,
   }),
   about: z.object({
     title: s,
@@ -198,6 +196,8 @@ function load<K extends keyof SiteText>(key: K): SiteText[K] {
 let cache: SiteText | undefined;
 
 export function getSiteText(): SiteText {
+  // Re-read on every request in development, so an edit to content/_site/*.yaml shows on reload.
+  if (process.env.NODE_ENV !== "production") cache = undefined;
   cache ??= {
     home: load("home"),
     pathPage: load("pathPage"),

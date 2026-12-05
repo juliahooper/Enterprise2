@@ -40,13 +40,14 @@ with the real names and owners.
 3. Fill in the frontmatter at the top: `title`, `author`, `status`, `ai_use`.
 4. Write your section. Topics need all five parts: **Introduction, Key Concepts, Case
    Study, Exercise, Additional Resources** (plus the optional Interactive Element note).
-   Path home pages need **Pre-reading Questions, Anecdotes, Reflection Questions**.
+   Path home pages need **Before you read, Finish line and Real-world stories** (the template
+   shows where every other part of the path page comes from).
 5. Set `status: review` when it's ready for your Path Lead / Editor-in-Chief to check,
    and `status: final` once signed off.
 6. Declare AI use honestly in the `ai_use` field — required by the brief, and overusing
    AI is penalised.
 7. If you quote a seminar leader, get their written consent first and note that you have
-   it in the Anecdotes section.
+   it in the Real-world stories section.
 
 ## How the site reads your file
 

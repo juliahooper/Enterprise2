@@ -1,6 +1,11 @@
 /**
- * Splits a rendered path home page (home.md) into the parts the world page places
- * separately: Pre-reading Questions, Anecdotes, Reflection Questions, and anything else.
+ * Splits a rendered path home page (home.md) into the parts the path page places separately.
+ * Each part is found by its h2, under the page's own heading or the older brief name:
+ *   "Before you read" or "Pre-reading Questions"   -> preReading
+ *   "Real-world stories" or "Anecdotes"            -> anecdotes
+ *   "Finish line" or "Reflection Questions"        -> reflection
+ *   "Additional resources"                         -> resources
+ * Any other h2 goes in `other` (shown under Additional resources with its own heading).
  * Works on the HTML from lib/markdown (h2s carry ids, comments are already stripped).
  */
 
@@ -16,6 +21,7 @@ export interface HomeSections {
   preReading?: HtmlSection;
   anecdotes?: HtmlSection;
   reflection?: HtmlSection;
+  resources?: HtmlSection;
   other: HtmlSection[];
 }
 
@@ -44,9 +50,10 @@ export function splitHomeSections(html: string): HomeSections {
     const id = m[0].match(/\sid="([^"]*)"/)?.[1] ?? "";
     const title = stripTags(m[1] ?? "");
     const section: HtmlSection = { id, title, html: html.slice(start, end).trim() };
-    if (/pre-?reading/i.test(title) && !out.preReading) out.preReading = section;
-    else if (/anecdote/i.test(title) && !out.anecdotes) out.anecdotes = section;
-    else if (/reflection/i.test(title) && !out.reflection) out.reflection = section;
+    if (/pre-?reading|before you read/i.test(title) && !out.preReading) out.preReading = section;
+    else if (/anecdote|stories/i.test(title) && !out.anecdotes) out.anecdotes = section;
+    else if (/reflection|finish line/i.test(title) && !out.reflection) out.reflection = section;
+    else if (/additional resources/i.test(title) && !out.resources) out.resources = section;
     else out.other.push(section);
   });
   return out;

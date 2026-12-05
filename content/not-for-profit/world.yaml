@@ -7,8 +7,7 @@ world:
   tagline: Build for a mission.
   accent: '#C08BFF'
   banner: /pixel/banners/geneva.svg
-  banner_alt: 'Pixel art of Geneva on a clear starry night: Mont Blanc, the wooden globe at CERN, the
-    Palais des Nations with its row of flags and the Jet d''Eau on the lake.'
+  banner_alt: 'Pixel art of Geneva on a clear starry night: a crescent moon over the Palais des Nations and its row of flags, the wooden globe at CERN, Mont Blanc and the Jet d''Eau on the lake.'
   weather: moon
 what:
 - This path means writing software for a charity, an NGO, a public body or a research lab. The organisation
@@ -17,13 +16,6 @@ what:
 - 'It is bigger than people think: Ireland has about 11,500 registered charities [1], and the sector employs
   roughly one in eight workers [2]. Since October 2025, Ireland is also an associate member of CERN, so
   Irish citizens can apply for its staff jobs and fellowships [3].'
-facts:
-- big: 11,466
-  text: registered charities in Ireland at the end of 2025 [1]
-- big: 1 in 8
-  text: workers in Ireland are employed in the charity sector [2]
-- big: Oct 2025
-  text: Ireland joins CERN as an associate member [3]
 imagine:
 - It's June 2027. You've just finished ISE, and you've joined a three-person tech team at a health charity.
   Your app helps nurses book home visits for patients at risk.
@@ -42,18 +34,22 @@ checkpoint_icons:
   title: Ethics
   game: Who Should Have Access?
   topic: topic-1
+  colour: "#8FB2E0" # the Jet d’Eau
 - icon: shield
   title: GDPR
   game: Ship It or Block It
   topic: topic-2
+  colour: "#8E88C4" # the snowy Alps
 - icon: scales
   title: Corruption and governance
   game: Governance quiz
   topic: topic-4
+  colour: "#D09A5E" # the Broken Chair
 - icon: sprout
   title: Economics and sustainability
   game: Mission and Runway Simulator
   topic: economics-and-sustainability
+  colour: "#E5322D" # a flag at the Palais des Nations
 fit_check:
   basis: They are based on the dimensions of public service motivation [4].
   questions:

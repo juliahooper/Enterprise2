@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { KartSprite } from "./KartSprite";
-import { LocationPin } from "./LocationPin";
+import { KART_GRID, KartSprite } from "./KartSprite";
 
 export interface ChipWorld {
   slug: string;
@@ -13,27 +12,23 @@ export interface ChipWorld {
   /** Chip anchor in the scene, as % of its width and height. */
   left: number;
   top: number;
-  /** Road + bridge from the cliff to this island, in scene units (1280×940). */
+  /** Bridge and island path from the road's end to this island, in scene pixels. */
   route: Array<[number, number]>;
   icon: string;
 }
 
-const W = 1280;
-const H = 940;
-const DRIVE_MS = 650;
+type Pt = [number, number];
 
-/** Where the kart waits on the cliff (scene units, bottom centre of the sprite). */
-export const CLIFF: [number, number] = [650, 912];
+const DRIVE_MS = 700;
+/** The rear-view kart sprite's width, drawn 1:1 with the scene's pixels. */
+const KART_PX = KART_GRID.rear.w;
 
-/** The path's name, then a map pin and its city. */
+/** The path's name, then its city. */
 function ChipText({ w }: { w: ChipWorld }) {
   return (
     <>
       <span className="chip-label">{w.label}</span>
-      <span className="chip-city">
-        <LocationPin />
-        {w.city}
-      </span>
+      <span className="chip-city">{w.city}</span>
     </>
   );
 }
@@ -43,11 +38,11 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * The four island links over the landing scene, plus your kart on the cliff.
+ * The four island links over the landing scene, plus your kart on the starting grid.
  * Picking a world drives the kart along that bridge, then navigates. The links are
  * plain <a> elements, so they work instantly without JavaScript or with reduced motion.
  */
-export function WorldChips({ worlds }: { worlds: ChipWorld[] }) {
+export function WorldChips({ worlds, kart: start, size: [W, H] }: { worlds: ChipWorld[]; kart: Pt; size: Pt }) {
   const router = useRouter();
   const kart = useRef<HTMLDivElement>(null);
   const [driving, setDriving] = useState<string | null>(null);
@@ -59,12 +54,13 @@ export function WorldChips({ worlds }: { worlds: ChipWorld[] }) {
     e.preventDefault();
     setDriving(w.slug);
     router.prefetch(href);
-    const frames = [CLIFF, ...w.route].map(([x, y], i, all) => ({
+    const frames = [start, ...w.route].map(([x, y], i, all) => ({
       left: `${(x / W) * 100}%`,
       top: `${(y / H) * 100}%`,
       // Further away = smaller.
-      transform: `translate(-50%, -100%) scale(${1 - (i / (all.length - 1)) * 0.75})`,
+      transform: `translate(-50%, -100%) scale(${1 - (i / (all.length - 1)) * 0.7})`,
     }));
+    // A kart pulling away from the grid speeds up; ease-in is the physics here, not UI feedback.
     const anim = kart.current.animate(frames, { duration: DRIVE_MS, easing: "ease-in", fill: "forwards" });
     anim.onfinish = () => router.push(href);
   };
@@ -74,7 +70,7 @@ export function WorldChips({ worlds }: { worlds: ChipWorld[] }) {
       <div
         ref={kart}
         className={`cliff-kart${driving ? " is-driving" : ""}`}
-        style={{ left: `${(CLIFF[0] / W) * 100}%`, top: `${(CLIFF[1] / H) * 100}%` }}
+        style={{ left: `${(start[0] / W) * 100}%`, top: `${(start[1] / H) * 100}%`, width: `${(KART_PX / W) * 100}%` }}
       >
         <KartSprite view="rear" scale={5} />
       </div>

@@ -94,7 +94,7 @@ export function DecisionGame({ game, onComplete }: { game: Game; onComplete?: (e
     setNumber("");
   }, [started, state?.scene, state?.ending]);
 
-  // Reaching any ending clears the checkpoint (the caller pays coins once).
+  // Reaching any ending clears the checkpoint (the caller records it).
   useEffect(() => {
     if (state?.ending) onComplete?.(state.ending);
   }, [state?.ending]);

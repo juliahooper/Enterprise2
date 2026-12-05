@@ -7,8 +7,7 @@ world:
   tagline: Join a big tech company.
   accent: '#5FB6FF'
   banner: /pixel/banners/zurich.svg
-  banner_alt: 'Pixel art of Zurich at a snowy blue hour: snow-capped Alps, the Grossmünster twin towers,
-    glass offices at Europaallee and a blue-and-white tram.'
+  banner_alt: 'Pixel art of Zurich at a snowy blue hour: the Alps behind the old town''s snowy gables, the twin towers of the Grossmünster, the Fraumünster spire, glass offices and a blue-and-white tram.'
   weather: snow
 what:
 - Joining a multinational means working at a company with thousands of engineers, offices in many countries
@@ -17,13 +16,6 @@ what:
 - 'In Ireland this is the most common first job in tech: multinationals backed by IDA Ireland employ about
   312,000 people, around 11% of all employment [1]. Zurich is home to Google''s largest engineering office
   outside the US [2].'
-facts:
-- big: 312,468
-  text: people work for IDA Ireland client companies (2025) [1]
-- big: ~11%
-  text: of all employment in Ireland [1]
-- big: 2 → 5,000
-  text: Google Zurich, from two staff in 2004 to space for 5,000 [2]
 imagine:
 - It's June 2027. You've just finished ISE, and you've accepted a graduate offer at a big tech company.
   Week one is laptops, security training and a 40-page onboarding doc.
@@ -41,16 +33,20 @@ checkpoint_icons:
 - icon: planner
   title: Project management
   topic: topic-1
+  colour: "#FFD98A" # lit Old Town windows
 - icon: tbc
   title: Topic 2 (TBC)
   topic: topic-2
+  colour: "#4A8AEA" # the tram stripe
 - icon: tbc
   title: Topic 3 (TBC)
   topic: topic-3
+  colour: "#5FA59C" # the copper spire
 - icon: heart
   title: Ethics
   game: Choose Your Next Step
   topic: Ethics
+  colour: "#D2BE98" # Grossmünster sandstone
 fit_check:
   basis: 'They flip the founder traits: research finds managers score differently from entrepreneurs on
     four of the Big Five [3], and people who prefer established firms value different job features [4].'

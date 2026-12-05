@@ -141,8 +141,8 @@ export function shapeName(shape: KartShape): string {
 export function describeKart(k: Kart, view: "rear" | "side"): string {
   const body = colourName(BODY_COLOURS, k.body);
   const shape = shapeName(k.shape);
-  if (view === "side") return `Your kart from the side: a ${body} ${shape}, number ${k.num}.`;
-  return `Your kart from behind: a ${body} ${shape} with ${colourName(TRIM_COLOURS, k.trim)} trim, a ${colourName(
+  const from = view === "side" ? "from the side" : "from behind";
+  return `Your kart ${from}: a ${body} ${shape} with ${colourName(TRIM_COLOURS, k.trim)} trim, a ${colourName(
     HELMET_COLOURS,
     k.helmet,
   )} helmet and number ${k.num}.`;

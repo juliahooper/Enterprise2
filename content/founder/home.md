@@ -23,7 +23,7 @@ governance: check with the Corruption & Governance author that it isn't their ca
 
 ## Pre-reading Questions
 
-Before you start, jot down a quick answer to each one. You'll come back to them at the end.
+Have a think about these before you start. You'll come back to them at the end.
 
 1. If you started a company with two friends tomorrow, how would you split the ownership,
    and what would you do if one of them stopped turning up after six months?
@@ -69,7 +69,7 @@ Governance, Finance and Valuation.*
 
 ## Reflection Questions
 
-Answer these once you've finished all four topics.
+Think these over once you've finished all four topics.
 
 1. Go back to your pre-reading split for the three friends. Would you change it now? What
    would you add about vesting, roles and IP, and why?
@@ -81,6 +81,6 @@ Answer these once you've finished all four topics.
 4. Commercialisation says "start charging early" and Finance says "watch your burn". How do
    these two ideas back each other up?
 5. Saverin, Reggie Brown and the Theranos board all show what happens when the rules aren't
-   written down or enforced. Write three rules you'd want in place on day one of your own
-   company, and say who would hold you to them.
+   written down or enforced. What three rules would you want in place on day one of your own
+   company, and who would hold you to them?
 6. Which topic changed your mind the most, and what did you believe before?

@@ -28,26 +28,14 @@ export function Section({
   );
 }
 
-/** The path's overview paragraphs and headline facts, from world.yaml (`what` and `facts`). */
+/** The path's overview paragraphs, from world.yaml (`what`). */
 export function Overview({ world }: { world: World }) {
   return (
-    <>
-      <div className="measure">
-        {world.what.map((p, i) => (
-          <Rich key={i} as="p" html={citeHtml(p)} />
-        ))}
-      </div>
-      {world.facts.length > 0 && (
-        <ul className="facts" role="list">
-          {world.facts.map((f, i) => (
-            <li key={i} className="pbx fact">
-              <span className="fact-big">{f.big}</span>
-              <Rich className="fact-text" html={citeHtml(f.text)} />
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+    <div className="measure">
+      {world.what.map((p, i) => (
+        <Rich key={i} as="p" html={citeHtml(p)} />
+      ))}
+    </div>
   );
 }
 

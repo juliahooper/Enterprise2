@@ -9,7 +9,6 @@ export const VOCAB = {
   world: "World",
   checkpoint: "Checkpoint",
   kart: "Your kart",
-  coins: "Coins",
   fitCheck: "Fit check",
   ghostLaps: "Ghost laps",
   finishLine: "Finish line",
@@ -56,12 +55,6 @@ export const COPY = {
   backTo: (city: string) => `Back to ${city}`,
   toFinishLine: "Finish line: reflection questions",
 
-  garageLead:
-    "Pick it once. Your kart waits on the cliff on the world map, drives to whichever world you choose, and sits at the start line of every checkpoint.",
-  garageNote: "Saved in this browser only. No account and no personal data: the name can be anything.",
-  saveKart: "Save and back to the map",
-  randomise: "Randomise",
-
   notFound: "Off the track. This page doesn't exist.",
   backToMap: "Back to the world map",
 
@@ -88,13 +81,13 @@ export const WORLD_FALLBACK: Record<string, { city: string; accent: string; bann
 /** Banner descriptions: what the pixel art shows, for screen readers. */
 export const BANNER_ALT: Record<string, string> = {
   "san-francisco":
-    "Pixel art of San Francisco at golden sunset: the Golden Gate Bridge, the skyline and the Transamerica Pyramid, and a small startup office with an orange stripe.",
+    "Pixel art of San Francisco at golden sunset: the Golden Gate Bridge over the bay, Coit Tower on its hill, the Transamerica Pyramid among the towers and palms along the waterfront.",
   dublin:
-    "Pixel art of Dublin in the evening drizzle: the Samuel Beckett harp bridge over the Liffey, the brick CHQ warehouse, the tilted Convention Centre and the red-and-white Poolbeg chimneys.",
+    "Pixel art of Dublin in the evening drizzle: a brick Georgian terrace, the Samuel Beckett harp bridge over the Liffey, the Convention Centre's tilted glass drum and the red-and-white Poolbeg chimneys.",
   zurich:
-    "Pixel art of Zurich at a snowy blue hour: snow-capped Alps, the Grossmünster twin towers, glass offices at Europaallee and a blue-and-white tram.",
+    "Pixel art of Zurich at a snowy blue hour: the Alps behind the old town's snowy gables, the twin towers of the Grossmünster, the Fraumünster spire, glass offices and a blue-and-white tram.",
   geneva:
-    "Pixel art of Geneva on a clear starry night: Mont Blanc, the wooden globe at CERN, the Palais des Nations with its row of flags and the Jet d'Eau on the lake.",
+    "Pixel art of Geneva on a clear starry night: a crescent moon over the Palais des Nations and its row of flags, the wooden globe at CERN, Mont Blanc and the Jet d'Eau on the lake.",
 };
 
 /** City slug used in /pixel paths ("San Francisco" -> "san-francisco"). */

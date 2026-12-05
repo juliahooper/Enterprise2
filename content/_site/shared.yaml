@@ -11,7 +11,6 @@ description: >-
   joining a startup, joining an MNC, or joining a not-for-profit or research group) and the
   business issues that shape them.
 skip_link: Skip to content
-coins: Coins
 
 header:
   home: All paths
@@ -28,9 +27,6 @@ not_found:
 
 garage:
   title: Build your kart
-  lead: >-
-    Pick it once. Your kart waits on the cliff on the home page, drives to whichever path
-    you choose, and sits at the start of every topic.
   note: Saved in this browser only. No account and no personal data, so the name can be anything.
   save: Save and back to all paths
   randomise: Randomise
@@ -49,6 +45,12 @@ garage:
   helmet: Helmet
   body_style: Body style
   wheels: Wheels
+  # The three tabs of the garage panel, and the link at the foot of each to the next one.
+  tabs_label: Kart parts
+  tab_racer: Racer
+  tab_paint: Paint
+  tab_parts: Parts
+  next_tab: "Next: {tab}"
 
 about:
   title: Sources and AI use

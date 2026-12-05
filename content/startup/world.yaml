@@ -7,8 +7,7 @@ world:
   tagline: Join a small team early.
   accent: '#3DF5A0'
   banner: /pixel/banners/dublin.svg
-  banner_alt: 'Pixel art of Dublin in the evening drizzle: the Samuel Beckett harp bridge over the Liffey,
-    the brick CHQ warehouse, the tilted Convention Centre and the red-and-white Poolbeg chimneys.'
+  banner_alt: 'Pixel art of Dublin in the evening drizzle: a brick Georgian terrace, the Samuel Beckett harp bridge over the Liffey, the Convention Centre''s tilted glass drum and the red-and-white Poolbeg chimneys.'
   weather: rain
 what:
 - 'Joining a startup means being one of the first ten or twenty people at a young company. You won''t
@@ -17,13 +16,6 @@ what:
 - Researchers call these people joiners. They share founders' appetite for risk and freedom, but don't
   want to be the one in charge [1]. Pay is often part salary, part share options, and Ireland has a tax
   scheme built for exactly that [2].
-facts:
-- big: 40,000 sq ft
-  text: Dogpatch Labs at CHQ, Ireland’s largest startup hub [3]
-- big: 0%
-  text: income tax, USC and PRSI on gains when you exercise qualifying KEEP share options [2]
-- big: ~4,200
-  text: PhD students surveyed in the founder-or-joiner study [1]
 imagine:
 - 'It''s June 2027. You''ve just finished ISE, and a 12-person fintech in Dogpatch Labs has offered you
   a job: a bit less salary than the big companies, plus share options.'
@@ -41,16 +33,20 @@ checkpoint_icons:
   title: Commercialisation for founding engineers
   game: SlotBook Simulator
   topic: commercialisation
+  colour: "#F6C46A" # the Convention Centre drum
 - icon: lock
   title: Data protection in a startup
   game: Spot the Mistake
   topic: data-protection
+  colour: "#9AA6CC" # the Samuel Beckett Bridge
 - icon: tbc
   title: Topic 3 (TBC)
   topic: topic-3
+  colour: "#C56C4A" # Georgian brick
 - icon: tbc
   title: Topic 4 (TBC)
   topic: topic-4
+  colour: "#FF5A4A" # the Poolbeg chimney light
 fit_check:
   basis: They are based on the preferences that separate joiners from founders and from people who prefer
     big companies [1].

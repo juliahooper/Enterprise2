@@ -14,10 +14,13 @@ title:
 
 # Read aloud by screen readers in place of the map picture.
 map_alt: >-
-  Floating islands above a sea of clouds. From a grassy cliff in the foreground, your kart
-  faces a golden road that forks into four plank bridges, one for each career path: becoming
-  a founder in San Francisco, joining a startup in Dublin, joining an MNC in Zurich, and
-  joining a not-for-profit or research group in Geneva.
+  Four floating islands above a sea of clouds at night. Your kart waits on a grey race track
+  with a white centre line, on a grassy hill; the track ahead splits into four, one to each
+  island and career path. San Francisco, for becoming a founder, has a span of the Golden
+  Gate and the orange Y Combinator sign. Dublin, for joining a startup, has a brick
+  warehouse with a DPL sign and the striped Poolbeg chimneys. Zurich, for joining an MNC,
+  has a glass Google office below a snowy peak. Geneva, for a not-for-profit or research
+  group, has the wooden Globe of Science, a CERN sign and the lake fountain.
 
 # The paragraph under the map.
 intro: >-
@@ -25,12 +28,6 @@ intro: >-
   this interactive workbook, you'll build a clearer picture of the industry around you and
   grow into a more well-rounded software engineer, ready for whatever the real world throws
   at you.
-
-# Links in the bar at the top of the page.
-nav:
-  build_kart: Build your kart
-  quiz: Take our quiz
-  sources: Sources
 
 # Buttons next to the paragraph under the map.
 buttons:

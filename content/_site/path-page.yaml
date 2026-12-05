@@ -14,9 +14,9 @@
 # Sections in the order they appear on the page.
 # Move a line up or down to reorder. Delete a line to hide that section.
 order:
-  - before_you_read
   - overview
   - imagine_yourself
+  - before_you_read
   - topics
   - quiz
   - finish_line
@@ -28,8 +28,6 @@ eyebrow: Path {number} · {city}
 
 before_you_read:
   title: Before you read
-  note: Your answers stay in this browser, and the finish line shows them back to you.
-  answer_label: Your quick answer
   empty: Questions are coming soon.
 
 overview:
@@ -47,8 +45,6 @@ topics:
   label: Topic {n}
   open: Start
   completed: Completed
-  coins: "{earned} of {max} coins"
-  activity_coming_soon: Activity coming soon
 
 quiz:
   title: Quiz
@@ -71,8 +67,6 @@ finish_line:
   show: Show the questions anyway
   hide: Hide the questions
   empty: Reflection questions are coming soon.
-  answer_label: Your answer
-  your_answers: Before you read, you said
 
 additional_resources:
   title: Additional resources

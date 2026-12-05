@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
-import { COPY } from "@/lib/copy";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
   BODY_COLOURS,
   HELMET_COLOURS,
@@ -17,7 +16,8 @@ import {
   type Kart,
   type Swatch,
 } from "@/lib/kart";
-import { KartSprite } from "./KartSprite";
+import { KART_GRID, KartSprite } from "./KartSprite";
+import { useSiteText } from "./SiteText";
 
 function Swatches({
   label,
@@ -36,7 +36,7 @@ function Swatches({
       <p id={id} className="garage-label">
         {label}
       </p>
-      <div className="swatches">
+      <div className="swatches" style={{ "--n": list.length } as CSSProperties}>
         {list.map(([name, hex]) => (
           <button
             key={name}
@@ -81,96 +81,239 @@ function Pills<T extends string>({
   );
 }
 
-/** The garage: build your kart, see it from behind and from the side, save it in this browser. */
-export function KartBuilder() {
+/** One sprite pixel, as a share of the rear kart's height. */
+const SPRITE_PX = 100 / KART_GRID.rear.h;
+
+/**
+ * A two-pixel hop when a part changes, so the eye goes to the kart. Held frames, like the
+ * landing clouds' one-pixel drift: the kart moves in whole sprite pixels, never between them.
+ */
+const HOP: Keyframe[] = [0, -1, -2, -1, 0].map((px) => ({
+  transform: `translateY(${px * SPRITE_PX}%)`,
+  easing: "steps(1, end)",
+}));
+
+const TABS = ["racer", "paint", "parts"] as const;
+type Tab = (typeof TABS)[number];
+
+/**
+ * The garage: your kart on a plain stage with an underglow in its body colour, under a
+ * number-plate chip, beside the controls. The controls are three tabs (racer, paint, parts) you
+ * can move between in any order; Randomise and Save stay under them. Save keeps it in this browser.
+ */
+export function KartBuilder({ head }: { head: ReactNode }) {
   const router = useRouter();
+  const { garage } = useSiteText().shared;
   const [kart, setKart] = useState<Kart | null>(null);
-  const nameId = useId();
+  const [tab, setTab] = useState<Tab>("racer");
+  const base = useId();
+  const nameId = `${base}-name`;
+  const body = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
   // Load the saved kart after hydration (storage isn't available on the server).
   useEffect(() => setKart(getKart()), []);
 
-  if (!kart) return <p className="muted">Opening the garage…</p>;
+  // Hop when the look changes (not on load, and not while typing the name).
+  const look = kart && [kart.body, kart.trim, kart.helmet, kart.shape, kart.wheel].join();
+  const lastLook = useRef(look);
+  useEffect(() => {
+    const was = lastLook.current;
+    lastLook.current = look;
+    if (!was || was === look || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    body.current?.animate(HOP, { duration: 200 });
+  }, [look]);
 
   const set = (patch: Partial<Kart>) => setKart((k) => (k ? { ...k, ...patch } : k));
-  const shownName = kart.name.trim() || "Racer";
+  const shownName = kart?.name.trim() || garage.default_name;
+
+  const tabName: Record<Tab, string> = { racer: garage.tab_racer, paint: garage.tab_paint, parts: garage.tab_parts };
+  const tabId = (t: Tab) => `${base}-tab-${t}`;
+  const panelId = (t: Tab) => `${base}-panel-${t}`;
+
+  /** Selects a tab and puts focus on it, so keyboard and screen-reader users land on the change. */
+  const goTo = (t: Tab) => {
+    setTab(t);
+    tabRefs.current[t]?.focus();
+  };
+
+  // Arrow keys move between tabs (the WAI-ARIA tabs pattern); Tab moves into the panel.
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.indexOf(tab);
+    const next =
+      e.key === "ArrowRight" ? TABS[(i + 1) % TABS.length]
+      : e.key === "ArrowLeft" ? TABS[(i + TABS.length - 1) % TABS.length]
+      : e.key === "Home" ? TABS[0]
+      : e.key === "End" ? TABS[TABS.length - 1]
+      : undefined;
+    if (!next) return;
+    e.preventDefault();
+    goTo(next);
+  };
+
+  /** One tab's controls, then a link on to the next tab (none after the last). */
+  const panel = (t: Tab, children: ReactNode) => {
+    const after = TABS[TABS.indexOf(t) + 1];
+    return (
+      <div
+        key={t}
+        id={panelId(t)}
+        role="tabpanel"
+        aria-labelledby={tabId(t)}
+        className="garage-tabpanel"
+        hidden={t !== tab}
+      >
+        {children}
+        {after && (
+          <button type="button" className="link-button garage-next" onClick={() => goTo(after)}>
+            {garage.next_tab.replace("{tab}", tabName[after])}
+          </button>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="garage">
-      <div className="garage-preview pbx pbx-deep">
-        <div className="garage-preview-head">
-          <p className="garage-label">Rear view</p>
-          <p className="garage-plate">
-            {shownName} #{kart.num}
-          </p>
-        </div>
-        <div className="garage-rear">
-          <KartSprite view="rear" kart={kart} scale={14} className="garage-sprite" />
-          <div className="garage-road" aria-hidden="true" />
-        </div>
-        <p className="garage-label garage-side-label">Side view</p>
-        <div className="garage-side">
-          <KartSprite view="side" kart={kart} scale={9} className="garage-sprite" />
-          <div className="garage-road is-thin" aria-hidden="true" />
-        </div>
-      </div>
-
-      <div className="garage-controls">
-        <div className="garage-row">
-          <div className="garage-control garage-name">
-            <label htmlFor={nameId} className="garage-label">
-              Racer name
-            </label>
-            <input
-              id={nameId}
-              type="text"
-              maxLength={MAX_NAME}
-              autoComplete="off"
-              spellCheck={false}
-              value={kart.name}
-              onChange={(e) => set({ name: e.target.value.slice(0, MAX_NAME) })}
-            />
-          </div>
-          <div className="garage-control" role="group" aria-label="Number">
-            <p className="garage-label" aria-hidden="true">
-              Number
+      {head}
+      <div className="garage-stage">
+        {kart && (
+          <div className="garage-kart" style={{ "--glow": kart.body } as CSSProperties}>
+            <p className="garage-plate">
+              {shownName} #{kart.num}
             </p>
-            <div className="number-picker">
-              <button type="button" className="pill" aria-label="Lower number" onClick={() => set({ num: wrapNumber(kart.num - 1) })}>
-                −
-              </button>
-              <output className="number-value" aria-live="polite" aria-label={`Number ${kart.num}`}>
-                {kart.num}
-              </output>
-              <button type="button" className="pill" aria-label="Raise number" onClick={() => set({ num: wrapNumber(kart.num + 1) })}>
-                +
-              </button>
+            <div ref={body} className="garage-kart-body">
+              <KartSprite view="rear" kart={kart} scale={8} />
             </div>
           </div>
-        </div>
+        )}
+      </div>
 
-        <Swatches label="Body colour" list={BODY_COLOURS} value={kart.body} onPick={(body) => set({ body })} />
-        <Swatches label="Trim and spoiler" list={TRIM_COLOURS} value={kart.trim} onPick={(trim) => set({ trim })} />
-        <Swatches label="Helmet" list={HELMET_COLOURS} value={kart.helmet} onPick={(helmet) => set({ helmet })} />
-        <Pills label="Body style" list={SHAPES} value={kart.shape} onPick={(shape) => set({ shape })} />
-        <Pills label="Wheels" list={WHEELS} value={kart.wheel} onPick={(wheel) => set({ wheel })} />
+      {/* The controls panel, then Randomise as its own button under it. */}
+      <div className="garage-controls">
+        <div className="garage-panel">
+          {!kart ? (
+            <p className="muted">{garage.loading}</p>
+          ) : (
+            <>
+              <div role="tablist" aria-label={garage.tabs_label} className="garage-tabs" onKeyDown={onTabKey}>
+                {TABS.map((t) => (
+                  <button
+                    key={t}
+                    ref={(el) => {
+                      tabRefs.current[t] = el;
+                    }}
+                    id={tabId(t)}
+                    type="button"
+                    role="tab"
+                    aria-selected={t === tab}
+                    aria-controls={panelId(t)}
+                    tabIndex={t === tab ? 0 : -1}
+                    className="garage-tab"
+                    onClick={() => setTab(t)}
+                  >
+                    {tabName[t]}
+                  </button>
+                ))}
+              </div>
 
-        <div className="garage-actions">
-          <button type="button" className="pbtn pbtn-secondary" onClick={() => setKart(randomKart(kart))}>
-            {COPY.randomise}
-          </button>
-          <button
-            type="button"
-            className="pbtn pbtn-primary"
-            onClick={() => {
-              saveKart(kart);
-              router.push("/");
-            }}
-          >
-            {COPY.saveKart}
-          </button>
+              {/* Only the open tab is shown, so the panel is as tall as that tab's controls. */}
+              <div className="garage-tabpanels">
+                {panel(
+                  "racer",
+                  <div className="garage-row">
+                    <div className="garage-control garage-name">
+                      <label htmlFor={nameId} className="garage-label">
+                        {garage.name}
+                      </label>
+                      <input
+                        id={nameId}
+                        type="text"
+                        maxLength={MAX_NAME}
+                        autoComplete="off"
+                        autoCapitalize="words"
+                        spellCheck={false}
+                        enterKeyHint="done"
+                        value={kart.name}
+                        onChange={(e) => set({ name: e.target.value.slice(0, MAX_NAME) })}
+                      />
+                    </div>
+                    <div className="garage-control" role="group" aria-label={garage.number}>
+                      <p className="garage-label" aria-hidden="true">
+                        {garage.number}
+                      </p>
+                      <div className="number-picker">
+                        <button
+                          type="button"
+                          className="pill"
+                          aria-label={garage.lower}
+                          onClick={() => set({ num: wrapNumber(kart.num - 1) })}
+                        >
+                          −
+                        </button>
+                        <output
+                          className="number-value"
+                          aria-live="polite"
+                          aria-label={garage.number_value.replace("{n}", String(kart.num))}
+                        >
+                          {kart.num}
+                        </output>
+                        <button
+                          type="button"
+                          className="pill"
+                          aria-label={garage.raise}
+                          onClick={() => set({ num: wrapNumber(kart.num + 1) })}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  </div>,
+                )}
+                {panel(
+                  "paint",
+                  <>
+                    <Swatches label={garage.body_colour} list={BODY_COLOURS} value={kart.body} onPick={(b) => set({ body: b })} />
+                    <Swatches label={garage.trim} list={TRIM_COLOURS} value={kart.trim} onPick={(trim) => set({ trim })} />
+                    <Swatches label={garage.helmet} list={HELMET_COLOURS} value={kart.helmet} onPick={(helmet) => set({ helmet })} />
+                  </>,
+                )}
+                {panel(
+                  "parts",
+                  <>
+                    <Pills label={garage.body_style} list={SHAPES} value={kart.shape} onPick={(shape) => set({ shape })} />
+                    <Pills label={garage.wheels} list={WHEELS} value={kart.wheel} onPick={(wheel) => set({ wheel })} />
+                    <div className="garage-control">
+                      <p className="garage-label">{garage.side_view}</p>
+                      <div className="garage-side">
+                        <KartSprite view="side" kart={kart} scale={4} className="garage-side-sprite" />
+                      </div>
+                    </div>
+                  </>,
+                )}
+              </div>
+
+              <div className="garage-actions">
+                <button
+                  type="button"
+                  className="pbtn pbtn-primary"
+                  onClick={() => {
+                    saveKart(kart);
+                    router.push("/");
+                  }}
+                >
+                  {garage.save}
+                </button>
+              </div>
+              <p className="note">{garage.note}</p>
+            </>
+          )}
         </div>
-        <p className="note">{COPY.garageNote}</p>
+        {kart && (
+          <button type="button" className="pbtn pbtn-secondary garage-randomise" onClick={() => setKart(randomKart(kart))}>
+            {garage.randomise}
+          </button>
+        )}
       </div>
     </div>
   );

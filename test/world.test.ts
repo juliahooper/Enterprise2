@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import YAML from "yaml";
 import {
@@ -43,7 +45,7 @@ describe("world.yaml", () => {
   it("has a citation target for every [n] it uses", () => {
     for (const slug of WORLD_ORDER) {
       const w = getWorld(slug);
-      const text = JSON.stringify([w?.what, w?.facts, w?.fit_check?.basis]);
+      const text = JSON.stringify([w?.what, w?.fit_check?.basis]);
       for (const m of text.matchAll(/\[(\d+)\]/g)) {
         expect(Number(m[1]), `${slug} cites [${m[1]}]`).toBeLessThanOrEqual(w?.sources.length ?? 0);
       }
@@ -170,5 +172,45 @@ describe("checkpoints", () => {
     expect(checkpoints.length).toBe(4);
     expect(extra.map((c) => c.slug)).toContain("topic-3");
     expect(getCheckpoints("no-such-path").checkpoints).toEqual([]);
+  });
+});
+
+describe("topic colours", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it("samples every topic colour from its city's banner art", () => {
+    for (const slug of WORLD_ORDER) {
+      const w = getWorld(slug);
+      const svg = fs.readFileSync(path.join(process.cwd(), "public", w?.world.banner ?? ""), "utf8").toUpperCase();
+      for (const entry of w?.checkpoint_icons ?? []) {
+        if (!entry.colour) continue;
+        expect(svg, `${slug} ${entry.title}: ${entry.colour} is not in ${w?.world.banner}`).toContain(`FILL="${entry.colour.toUpperCase()}"`);
+      }
+    }
+  });
+
+  it("keeps every topic colour readable: a 3:1 frame on the panel, 4.5:1 for dark badge text", () => {
+    for (const slug of WORLD_ORDER) {
+      for (const entry of getWorld(slug)?.checkpoint_icons ?? []) {
+        if (!entry.colour) continue;
+        expect(contrast(entry.colour, "#1A1440"), `${slug} ${entry.title} frame`).toBeGreaterThanOrEqual(3);
+        expect(contrast(entry.colour, "#0B0820"), `${slug} ${entry.title} badge`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("passes the colour through to the checkpoint", () => {
+    const first = getCheckpoints("founder").checkpoints[0];
+    expect(first?.colour).toBe(getWorld("founder")?.checkpoint_icons[0]?.colour);
   });
 });

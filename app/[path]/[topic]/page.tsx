@@ -5,9 +5,9 @@ import type { CSSProperties } from "react";
 import { Article } from "@/components/Article";
 import { CityBanner } from "@/components/CityBanner";
 import { LapBar } from "@/components/LapBar";
+import { MarkVisited } from "@/components/MarkVisited";
 import { AuthorTag, EmptySection } from "@/components/PageParts";
 import { SiteHeader } from "@/components/SiteHeader";
-import { VisitAward } from "@/components/VisitAward";
 import { getNavTree, getPathSlugs, getTopic, getTopicSlugs } from "@/lib/content";
 import { fill } from "@/lib/fill";
 import { lapItems } from "@/lib/lapLabels";
@@ -64,7 +64,7 @@ export default async function TopicPage({ params }: Params) {
     <>
       <SiteHeader back={{ href: `/${pathSlug}`, label: meta.city }} />
       <main id="main" className="topic" data-world={pathSlug} style={style}>
-        <VisitAward path={pathSlug} topic={topicSlug} />
+        <MarkVisited path={pathSlug} topic={topicSlug} />
         <CityBanner
           variant="topic"
           world={meta}
