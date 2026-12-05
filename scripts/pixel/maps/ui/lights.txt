@@ -1,0 +1,18 @@
+// Start lights on a gantry, for the quiz's start screen.
+o #0B0820
+k #1E1C26
+x #7D7A8C
+w #FFD0D0
+R #FF5A5A
+r #B0203A
+---
+ooooooooooooooooooo
+okkkkkkkkkkkkkkkkko
+okwRrkwRrkwRrkwRrko
+okRRrkRRrkRRrkRRrko
+okrrrkrrrkrrrkrrrko
+okkkkkkkkkkkkkkkkko
+ooooooooooooooooooo
+........oxo........
+........oxo........
+........ooo........

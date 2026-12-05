@@ -1,0 +1,44 @@
+{
+  "about": "Landing scene geometry in scene pixels (320x300, shown at full width). Read by scripts/pixel/scenes/landing.mjs (the art) and app/page.tsx (chips and the kart drive), so moving an island here moves both. fadeFrom is the row where the scene starts fading into the page. Run npm run pixel after editing.",
+  "size": [320, 300],
+  "fadeFrom": 236,
+  "kart": [160, 233],
+  "islands": {
+    "founder": {
+      "cx": 50,
+      "top": 114,
+      "hw": 36,
+      "depth": 50,
+      "chip": [50, 86],
+      "bridge": [[147, 192], [138, 171], [92, 142], [62, 124]],
+      "path": [34, 118]
+    },
+    "startup": {
+      "cx": 124,
+      "top": 100,
+      "hw": 31,
+      "depth": 44,
+      "chip": [120, 74],
+      "bridge": [[155, 190], [154, 166], [133, 134], [130, 110]],
+      "path": [130, 110]
+    },
+    "mnc": {
+      "cx": 196,
+      "top": 100,
+      "hw": 31,
+      "depth": 44,
+      "chip": [200, 74],
+      "bridge": [[165, 190], [166, 166], [187, 134], [190, 110]],
+      "path": [190, 110]
+    },
+    "not-for-profit": {
+      "cx": 270,
+      "top": 114,
+      "hw": 36,
+      "depth": 50,
+      "chip": [272, 82],
+      "bridge": [[173, 192], [182, 171], [228, 142], [258, 124]],
+      "path": [268, 118]
+    }
+  }
+}

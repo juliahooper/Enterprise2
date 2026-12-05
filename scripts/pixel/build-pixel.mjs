@@ -6,11 +6,14 @@
 // <path> per colour with whole-pixel rectangles (runs merged), so they stay small and crisp.
 //
 // - icons/*.txt     16x16 checkpoint icons on the shared ICON_PALETTE. Each city gets its own
-//                   accent tint (a, A, l) and a weather overlay drawn only on empty pixels.
-// - banners/*.txt   160x48 city banners (palette at the top of each file). Sky bands get a
-//                   two-row checker dither where they meet.
-// - landing.txt     320x235 landing scene (palette at the top), written as a PNG that the page
-//                   scales 4x to 1280x940 with image-rendering: pixelated.
+//                   accent tint (a, A, l, D) and a weather overlay drawn only on empty pixels.
+// - ui/*.txt        small interface symbols (quiz cursor, flag, trophy, start lights), each with
+//                   its own palette, written at one unit per pixel for CSS to size.
+// - scenes/banners.mjs  the four 160x48 city banners, drawn in code (see that file for the layout
+//                   every banner shares, so the kart stays on the road).
+// - scenes/landing.mjs  the 320x256 landing scene, drawn in code from lib/landing-scene.json and
+//                   written as three PNGs (sky, drifting clouds, foreground) that the page
+//                   scales 4x with image-rendering: pixelated.
 //
 // No dependencies: plain Node.
 
@@ -18,27 +21,27 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { drawLanding } from "./scenes/landing.mjs";
+import { BANNER_CITIES, drawBanner } from "./scenes/banners.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MAPS = path.join(HERE, "maps");
 const PUBLIC = path.join(HERE, "..", "..", "public", "pixel");
 
-/** Shared icon palette. a/A/l are filled per city. */
+/**
+ * Shared icon palette: a hue-shifted ramp per material, dark to light (outline, shade, mid, lit).
+ * Each part of an icon has a selective outline: its shade tone on the lit top and left edges, its
+ * darkest tone on the bottom and right, so edges stay visible on the dark page.
+ * a/A/l/D are filled per city: the accent, its shade, its tint and its outline.
+ */
 const ICON_PALETTE = {
-  k: "#0B0820", // outline
-  w: "#FFFDF7", // paper
-  g: "#9A98A8", // grey
-  G: "#5E5C70", // dark grey
-  y: "#FFD23F", // gold
-  Y: "#C98F1E", // dark gold
-  h: "#FFF2B3", // gold highlight
-  s: "#F2C9A0", // skin
-  S: "#C9956A", // skin shade
-  e: "#3DCB5A", // leaf
-  E: "#1E7A35", // leaf shade
-  r: "#E5322D", // red
-  b: "#9ED9FF", // glass
-  B: "#5FA8D8", // glass shade
+  k: "#1C1440", // ink (keyhole)
+  1: "#4E4A7A", 2: "#B8B2D8", 3: "#E4E0F2", 4: "#FFFDF7", // paper
+  5: "#6A2E2A", 6: "#C47A22", 7: "#F2B42E", 8: "#FFDC6E", 9: "#FFF6D0", // gold (9 = glint)
+  s: "#2E2A52", t: "#5E5A86", u: "#9A96BC", v: "#D4D2EA", // steel
+  e: "#123A44", f: "#1E7A4A", g: "#3DB04E", h: "#9BDC5A", // leaf
+  b: "#1E3A6E", c: "#3D79C4", d: "#7CC0F0", i: "#D6F0FF", // glass
+  j: "#5E2E3A", m: "#C9856A", n: "#F2B48E", o: "#FFDCC0", // skin
 };
 
 const CITIES = {
@@ -49,10 +52,10 @@ const CITIES = {
 };
 
 const BANNER_LABELS = {
-  "san-francisco": "Pixel art of San Francisco at sunset: the Golden Gate Bridge, the skyline and a small startup office.",
-  dublin: "Pixel art of Dublin in the evening drizzle: the harp bridge over the Liffey, a brick warehouse and the red-and-white chimneys.",
-  zurich: "Pixel art of Zurich at a snowy blue hour: snow-capped Alps, twin church towers, glass offices and a blue tram.",
-  geneva: "Pixel art of Geneva on a starry night: Mont Blanc, a wooden globe, a palace with a row of flags and the lake fountain.",
+  "san-francisco": "Pixel art of San Francisco at golden sunset: the Golden Gate Bridge over the bay, Coit Tower on its hill, the Transamerica Pyramid among the towers and palms along the waterfront.",
+  dublin: "Pixel art of Dublin in the evening drizzle: a brick Georgian terrace, the Samuel Beckett harp bridge over the Liffey, the Convention Centre's tilted glass drum and the red-and-white Poolbeg chimneys.",
+  zurich: "Pixel art of Zurich at a snowy blue hour: the Alps behind the old town's snowy gables, the twin towers of the Grossmünster, the Fraumünster spire, glass offices and a blue-and-white tram.",
+  geneva: "Pixel art of Geneva on a clear starry night: a crescent moon over the Palais des Nations and its row of flags, the wooden globe at CERN, Mont Blanc and the Jet d'Eau on the lake.",
 };
 
 
@@ -217,8 +220,9 @@ function buildIcons() {
       const palette = {
         ...ICON_PALETTE,
         a: c.accent,
-        A: mix(c.accent, "#000000", 0.4),
+        A: mix(c.accent, "#000000", 0.35),
         l: mix(c.accent, "#FFFFFF", 0.45),
+        D: mix(c.accent, "#0B0820", 0.62),
       };
       const map = readMap(path.join(dir, file), palette);
       if (map.length > 16 || map[0].length > 16) throw new Error(`${file}: icons are at most 16x16`);
@@ -229,48 +233,23 @@ function buildIcons() {
   return bytes;
 }
 
-// ---------- banners ----------
-/** Most common colour in a row, with its share of the row. */
-function dominant(row) {
-  const n = new Map();
-  for (const v of row) if (v) n.set(v, (n.get(v) ?? 0) + 1);
-  let best = null, count = 0;
-  for (const [v, k] of n) if (k > count) { best = v; count = k; }
-  return [best, count / row.length];
-}
-
-/**
- * Where two flat sky bands meet, fade one into the other over four rows:
- * a sprinkle (1 in 4), a checker on each side of the seam, then a sprinkle again.
- * Only pixels of the band colours change, so buildings in front stay intact.
- */
-function ditherBands(g, maxY) {
-  const out = g.map((r) => r.slice());
-  const swap = (y, x, from, to) => {
-    if (g[y]?.[x] === from) out[y][x] = to;
-  };
-  for (let y = 2; y < Math.min(maxY, g.length - 1); y++) {
-    const [above, sa] = dominant(g[y - 1]);
-    const [below, sb] = dominant(g[y]);
-    if (!above || !below || above === below || sa < 0.6 || sb < 0.6) continue;
-    for (let x = 0; x < g[y].length; x++) {
-      if (x % 4 === 1) swap(y - 2, x, above, below);
-      if (x % 2 === 1) swap(y - 1, x, above, below);
-      if (x % 2 === 1) swap(y, x, below, above);
-      if (x % 4 === 2) swap(y + 1, x, below, above);
-    }
+// ---------- interface symbols ----------
+function buildUi() {
+  let bytes = 0;
+  const dir = path.join(MAPS, "ui");
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".txt"))) {
+    const name = file.replace(".txt", "");
+    const map = readMap(path.join(dir, file));
+    bytes += write(`ui/${name}.svg`, svg(map, { width: map[0].length, height: map.length, label: name }));
   }
-  return out;
+  return bytes;
 }
 
+// ---------- banners ----------
 function buildBanners() {
   let bytes = 0;
-  const dir = path.join(MAPS, "banners");
-  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".txt"))) {
-    const city = file.replace(".txt", "");
-    const g = ditherBands(readMap(path.join(dir, file)), 30);
-    bytes += write(`banners/${city}.svg`, svg(g, { size: 'width="100%"', label: BANNER_LABELS[city] ?? city }));
-  }
+  for (const city of BANNER_CITIES)
+    bytes += write(`banners/${city}.svg`, svg(drawBanner(city), { size: 'width="100%"', label: BANNER_LABELS[city] ?? city }));
   return bytes;
 }
 
@@ -293,26 +272,32 @@ function chunk(type, data) {
   crc.writeUInt32BE(crc32(body));
   return Buffer.concat([len, body, crc]);
 }
-/** Minimal RGB PNG (one pixel per map cell; the page scales it up with image-rendering: pixelated). */
-function png(grid) {
+/**
+ * Minimal PNG, one pixel per grid cell; the page scales it up with image-rendering: pixelated.
+ * RGB when every cell is filled, RGBA (empty cells transparent) when `alpha` is set.
+ */
+function png(grid, { alpha = false } = {}) {
   const H = grid.length;
   const W = grid[0].length;
-  const raw = Buffer.alloc(H * (1 + W * 3));
+  const ch = alpha ? 4 : 3;
+  const raw = Buffer.alloc(H * (1 + W * ch));
   grid.forEach((row, y) => {
-    const o = y * (1 + W * 3);
+    const o = y * (1 + W * ch);
     raw[o] = 0;
     row.forEach((c, x) => {
       const [r, g, b] = rgb(c ?? "#000000");
-      raw[o + 1 + x * 3] = r;
-      raw[o + 2 + x * 3] = g;
-      raw[o + 3 + x * 3] = b;
+      const p = o + 1 + x * ch;
+      raw[p] = r;
+      raw[p + 1] = g;
+      raw[p + 2] = b;
+      if (alpha) raw[p + 3] = c ? 255 : 0;
     });
   });
   const ihdr = Buffer.alloc(13);
   ihdr.writeUInt32BE(W, 0);
   ihdr.writeUInt32BE(H, 4);
   ihdr[8] = 8; // bit depth
-  ihdr[9] = 2; // truecolour
+  ihdr[9] = alpha ? 6 : 2; // truecolour (+ alpha)
   return Buffer.concat([
     Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
     chunk("IHDR", ihdr),
@@ -322,11 +307,17 @@ function png(grid) {
 }
 
 function buildLanding() {
-  const g = readMap(path.join(MAPS, "landing.txt"));
-  return write("landing-scene.png", png(g));
+  const geo = JSON.parse(fs.readFileSync(path.join(HERE, "..", "..", "lib", "landing-scene.json"), "utf8"));
+  const { sky, clouds, scene } = drawLanding(geo);
+  return (
+    write("landing-sky.png", png(sky)) +
+    write("landing-clouds.png", png(clouds, { alpha: true })) +
+    write("landing-scene.png", png(scene, { alpha: true }))
+  );
 }
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(`icons    ${kb(buildIcons())}`);
+console.log(`ui       ${kb(buildUi())}`);
 console.log(`banners  ${kb(buildBanners())}`);
 console.log(`landing  ${kb(buildLanding())}`);
