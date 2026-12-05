@@ -14,6 +14,7 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ["dist/**", "coverage/**", "node_modules/**", ".next/**", "design-reference/**"],
+    // .claude/ holds third-party Claude Code skills (their own scripts), not site code.
+    ignores: ["dist/**", "coverage/**", "node_modules/**", ".next/**", "design-reference/**", ".claude/**"],
   },
 );
