@@ -20,9 +20,9 @@ describe("content loader", () => {
   });
 
   it("picks up a section that isn't named content.md", async () => {
-    expect(getTopicSlugs("startup")).toContain("commercialisation");
-    const topic = await getTopic("startup", "commercialisation");
-    expect(topic.file).toBe("content/startup/commercialisation/commercialisation-founding-engineers.md");
+    expect(getTopicSlugs("not-for-profit")).toContain("topic-4");
+    const topic = await getTopic("not-for-profit", "topic-4");
+    expect(topic.file).toBe("content/not-for-profit/topic-4/corruptiongovernancenfp.md");
   });
 
   it("orders written topics by topic_order and puts unstarted templates last", () => {

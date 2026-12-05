@@ -305,7 +305,7 @@ a road (`.banner-home .banner-kart`, `.lost-kart`) allows for them.
 | `content/startup/home.md`, `content/mnc/home.md`, `content/not-for-profit/home.md` | whole file | Still the template: no before-you-read questions, stories or finish-line questions yet. Author is "Your name (Path Lead)" |
 | `founder/corruption-and-governance`, `startup/topic-3`, `startup/topic-4`, `mnc/topic-2`, `mnc/topic-3`, `not-for-profit/topic-3` | `author` | "Your name" (template topics) |
 | `content/not-for-profit/topic-4/corruptiongovernancenfp.md` | `author` | "Your name" |
-| `content/startup/commercialisation/commercialisation-founding-engineers.md` | `ai_use` | "TODO: declare AI use" |
+| `content/startup/commercialisation/content.md` | `ai_use` | "TODO: declare AI use" |
 
 ### Content issues for writers
 
@@ -314,8 +314,8 @@ These come from the writers' files, which the UI deliberately leaves as they are
 1. **Founder topic order clash.** Three founder topics set `topic_order: 1`, so their reading order
    is arbitrary. The map uses the `topic:` order in `world.yaml` instead (contracts,
    commercialisation, finance, corruption). Give each topic its own number.
-2. **Startup commercialisation is non-standard.** The file isn't named `content.md` and has no
-   Introduction, Case Study or Exercise headings, so the lap bar and quest log have less to work with.
+2. **Startup commercialisation is non-standard.** It has no Introduction, Case Study or Exercise
+   headings, so the lap bar and quest log have less to work with.
 3. **No numbered list in the Exercise** for `mnc/topic-1`, `not-for-profit/topic-2` and
    `not-for-profit/topic-4`, so they get no quest-log checklist.
 4. **Games named but not built.** mnc "Choose Your Next Step" and the not-for-profit governance quiz
